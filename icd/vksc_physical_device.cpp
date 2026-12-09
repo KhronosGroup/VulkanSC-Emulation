@@ -246,7 +246,7 @@ void PhysicalDevice::GetPhysicalDeviceProperties(VkPhysicalDeviceProperties* pPr
 }
 
 void PhysicalDevice::GetPhysicalDeviceProperties2(VkPhysicalDeviceProperties2* pProperties) {
-    static constexpr VkConformanceVersion kConformanceVersion = {1, 0, 2, 1};
+    static constexpr VkConformanceVersion kConformanceVersion = {1, 0, 4, 0};
 
     NEXT::GetPhysicalDeviceProperties2(pProperties);
     UpdatePhysicalDevicePropertiesForVulkanSC(pProperties->properties);
