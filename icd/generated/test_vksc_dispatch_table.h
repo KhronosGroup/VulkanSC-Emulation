@@ -426,6 +426,34 @@ class vksc {
         CmdSetPrimitiveRestartEnableEXT =
             (PFN_vkCmdSetPrimitiveRestartEnableEXT)GetInstanceProcAddr(instance, "vkCmdSetPrimitiveRestartEnableEXT");
         CmdSetColorWriteEnableEXT = (PFN_vkCmdSetColorWriteEnableEXT)GetInstanceProcAddr(instance, "vkCmdSetColorWriteEnableEXT");
+        CmdSetDepthClampEnableEXT = (PFN_vkCmdSetDepthClampEnableEXT)GetInstanceProcAddr(instance, "vkCmdSetDepthClampEnableEXT");
+        CmdSetPolygonModeEXT = (PFN_vkCmdSetPolygonModeEXT)GetInstanceProcAddr(instance, "vkCmdSetPolygonModeEXT");
+        CmdSetRasterizationSamplesEXT =
+            (PFN_vkCmdSetRasterizationSamplesEXT)GetInstanceProcAddr(instance, "vkCmdSetRasterizationSamplesEXT");
+        CmdSetSampleMaskEXT = (PFN_vkCmdSetSampleMaskEXT)GetInstanceProcAddr(instance, "vkCmdSetSampleMaskEXT");
+        CmdSetAlphaToCoverageEnableEXT =
+            (PFN_vkCmdSetAlphaToCoverageEnableEXT)GetInstanceProcAddr(instance, "vkCmdSetAlphaToCoverageEnableEXT");
+        CmdSetAlphaToOneEnableEXT = (PFN_vkCmdSetAlphaToOneEnableEXT)GetInstanceProcAddr(instance, "vkCmdSetAlphaToOneEnableEXT");
+        CmdSetLogicOpEnableEXT = (PFN_vkCmdSetLogicOpEnableEXT)GetInstanceProcAddr(instance, "vkCmdSetLogicOpEnableEXT");
+        CmdSetColorBlendEnableEXT = (PFN_vkCmdSetColorBlendEnableEXT)GetInstanceProcAddr(instance, "vkCmdSetColorBlendEnableEXT");
+        CmdSetColorBlendEquationEXT =
+            (PFN_vkCmdSetColorBlendEquationEXT)GetInstanceProcAddr(instance, "vkCmdSetColorBlendEquationEXT");
+        CmdSetColorWriteMaskEXT = (PFN_vkCmdSetColorWriteMaskEXT)GetInstanceProcAddr(instance, "vkCmdSetColorWriteMaskEXT");
+        CmdSetTessellationDomainOriginEXT =
+            (PFN_vkCmdSetTessellationDomainOriginEXT)GetInstanceProcAddr(instance, "vkCmdSetTessellationDomainOriginEXT");
+        CmdSetConservativeRasterizationModeEXT =
+            (PFN_vkCmdSetConservativeRasterizationModeEXT)GetInstanceProcAddr(instance, "vkCmdSetConservativeRasterizationModeEXT");
+        CmdSetExtraPrimitiveOverestimationSizeEXT = (PFN_vkCmdSetExtraPrimitiveOverestimationSizeEXT)GetInstanceProcAddr(
+            instance, "vkCmdSetExtraPrimitiveOverestimationSizeEXT");
+        CmdSetDepthClipEnableEXT = (PFN_vkCmdSetDepthClipEnableEXT)GetInstanceProcAddr(instance, "vkCmdSetDepthClipEnableEXT");
+        CmdSetSampleLocationsEnableEXT =
+            (PFN_vkCmdSetSampleLocationsEnableEXT)GetInstanceProcAddr(instance, "vkCmdSetSampleLocationsEnableEXT");
+        CmdSetColorBlendAdvancedEXT =
+            (PFN_vkCmdSetColorBlendAdvancedEXT)GetInstanceProcAddr(instance, "vkCmdSetColorBlendAdvancedEXT");
+        CmdSetLineRasterizationModeEXT =
+            (PFN_vkCmdSetLineRasterizationModeEXT)GetInstanceProcAddr(instance, "vkCmdSetLineRasterizationModeEXT");
+        CmdSetLineStippleEnableEXT =
+            (PFN_vkCmdSetLineStippleEnableEXT)GetInstanceProcAddr(instance, "vkCmdSetLineStippleEnableEXT");
 #ifdef VK_USE_PLATFORM_SCI
         CreateSemaphoreSciSyncPoolNV =
             (PFN_vkCreateSemaphoreSciSyncPoolNV)GetInstanceProcAddr(instance, "vkCreateSemaphoreSciSyncPoolNV");
@@ -721,6 +749,24 @@ class vksc {
     inline static PFN_vkCmdSetLogicOpEXT CmdSetLogicOpEXT{nullptr};
     inline static PFN_vkCmdSetPrimitiveRestartEnableEXT CmdSetPrimitiveRestartEnableEXT{nullptr};
     inline static PFN_vkCmdSetColorWriteEnableEXT CmdSetColorWriteEnableEXT{nullptr};
+    inline static PFN_vkCmdSetDepthClampEnableEXT CmdSetDepthClampEnableEXT{nullptr};
+    inline static PFN_vkCmdSetPolygonModeEXT CmdSetPolygonModeEXT{nullptr};
+    inline static PFN_vkCmdSetRasterizationSamplesEXT CmdSetRasterizationSamplesEXT{nullptr};
+    inline static PFN_vkCmdSetSampleMaskEXT CmdSetSampleMaskEXT{nullptr};
+    inline static PFN_vkCmdSetAlphaToCoverageEnableEXT CmdSetAlphaToCoverageEnableEXT{nullptr};
+    inline static PFN_vkCmdSetAlphaToOneEnableEXT CmdSetAlphaToOneEnableEXT{nullptr};
+    inline static PFN_vkCmdSetLogicOpEnableEXT CmdSetLogicOpEnableEXT{nullptr};
+    inline static PFN_vkCmdSetColorBlendEnableEXT CmdSetColorBlendEnableEXT{nullptr};
+    inline static PFN_vkCmdSetColorBlendEquationEXT CmdSetColorBlendEquationEXT{nullptr};
+    inline static PFN_vkCmdSetColorWriteMaskEXT CmdSetColorWriteMaskEXT{nullptr};
+    inline static PFN_vkCmdSetTessellationDomainOriginEXT CmdSetTessellationDomainOriginEXT{nullptr};
+    inline static PFN_vkCmdSetConservativeRasterizationModeEXT CmdSetConservativeRasterizationModeEXT{nullptr};
+    inline static PFN_vkCmdSetExtraPrimitiveOverestimationSizeEXT CmdSetExtraPrimitiveOverestimationSizeEXT{nullptr};
+    inline static PFN_vkCmdSetDepthClipEnableEXT CmdSetDepthClipEnableEXT{nullptr};
+    inline static PFN_vkCmdSetSampleLocationsEnableEXT CmdSetSampleLocationsEnableEXT{nullptr};
+    inline static PFN_vkCmdSetColorBlendAdvancedEXT CmdSetColorBlendAdvancedEXT{nullptr};
+    inline static PFN_vkCmdSetLineRasterizationModeEXT CmdSetLineRasterizationModeEXT{nullptr};
+    inline static PFN_vkCmdSetLineStippleEnableEXT CmdSetLineStippleEnableEXT{nullptr};
 #ifdef VK_USE_PLATFORM_SCI
     inline static PFN_vkCreateSemaphoreSciSyncPoolNV CreateSemaphoreSciSyncPoolNV{nullptr};
 #endif  // VK_USE_PLATFORM_SCI

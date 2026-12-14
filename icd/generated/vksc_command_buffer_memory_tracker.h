@@ -154,6 +154,26 @@ class CommandBufferMemoryTracker : public vk::CommandBuffer {
     void CmdSetLogicOpEXT(VkLogicOp logicOp);
     void CmdSetPrimitiveRestartEnableEXT(VkBool32 primitiveRestartEnable);
     void CmdSetColorWriteEnableEXT(uint32_t attachmentCount, const VkBool32* pColorWriteEnables);
+    void CmdSetDepthClampEnableEXT(VkBool32 depthClampEnable);
+    void CmdSetPolygonModeEXT(VkPolygonMode polygonMode);
+    void CmdSetRasterizationSamplesEXT(VkSampleCountFlagBits rasterizationSamples);
+    void CmdSetSampleMaskEXT(VkSampleCountFlagBits samples, const VkSampleMask* pSampleMask);
+    void CmdSetAlphaToCoverageEnableEXT(VkBool32 alphaToCoverageEnable);
+    void CmdSetAlphaToOneEnableEXT(VkBool32 alphaToOneEnable);
+    void CmdSetLogicOpEnableEXT(VkBool32 logicOpEnable);
+    void CmdSetColorBlendEnableEXT(uint32_t firstAttachment, uint32_t attachmentCount, const VkBool32* pColorBlendEnables);
+    void CmdSetColorBlendEquationEXT(uint32_t firstAttachment, uint32_t attachmentCount,
+                                     const VkColorBlendEquationEXT* pColorBlendEquations);
+    void CmdSetColorWriteMaskEXT(uint32_t firstAttachment, uint32_t attachmentCount, const VkColorComponentFlags* pColorWriteMasks);
+    void CmdSetTessellationDomainOriginEXT(VkTessellationDomainOrigin domainOrigin);
+    void CmdSetConservativeRasterizationModeEXT(VkConservativeRasterizationModeEXT conservativeRasterizationMode);
+    void CmdSetExtraPrimitiveOverestimationSizeEXT(float extraPrimitiveOverestimationSize);
+    void CmdSetDepthClipEnableEXT(VkBool32 depthClipEnable);
+    void CmdSetSampleLocationsEnableEXT(VkBool32 sampleLocationsEnable);
+    void CmdSetColorBlendAdvancedEXT(uint32_t firstAttachment, uint32_t attachmentCount,
+                                     const VkColorBlendAdvancedEXT* pColorBlendAdvanced);
+    void CmdSetLineRasterizationModeEXT(VkLineRasterizationModeEXT lineRasterizationMode);
+    void CmdSetLineStippleEnableEXT(VkBool32 stippledLineEnable);
 
   protected:
     VkResult GetStatus() const { return status_; }

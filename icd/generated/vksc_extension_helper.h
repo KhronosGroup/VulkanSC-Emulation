@@ -94,14 +94,15 @@ enum class ExtensionNumber {
     EXT_extended_dynamic_state2 = 69,
     EXT_color_write_enable = 70,
     EXT_application_parameters = 71,
+    EXT_extended_dynamic_state3 = 72,
 #ifdef VK_USE_PLATFORM_SCI
-    NV_external_sci_sync2 = 72,
+    NV_external_sci_sync2 = 73,
 #endif  // VK_USE_PLATFORM_SCI
-    EXT_layer_settings = 73,
+    EXT_layer_settings = 74,
 #ifdef VK_USE_PLATFORM_SCREEN_QNX
-    QNX_external_memory_screen_buffer = 74,
+    QNX_external_memory_screen_buffer = 75,
 #endif  // VK_USE_PLATFORM_SCREEN_QNX
-    unknown = 75
+    unknown = 76
 };
 
 using ExtensionMap = std::unordered_map<ExtensionNumber, uint32_t>;

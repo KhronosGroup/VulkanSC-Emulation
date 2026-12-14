@@ -272,6 +272,9 @@ inline std::pair<size_t, size_t> GetPNextChainStructAlignmentAndSize<VkDeviceCre
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_2_FEATURES_EXT:
             return {alignof(VkPhysicalDeviceExtendedDynamicState2FeaturesEXT),
                     sizeof(VkPhysicalDeviceExtendedDynamicState2FeaturesEXT)};
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_3_FEATURES_EXT:
+            return {alignof(VkPhysicalDeviceExtendedDynamicState3FeaturesEXT),
+                    sizeof(VkPhysicalDeviceExtendedDynamicState3FeaturesEXT)};
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_FEATURES_EXT:
             return {alignof(VkPhysicalDeviceExtendedDynamicStateFeaturesEXT),
                     sizeof(VkPhysicalDeviceExtendedDynamicStateFeaturesEXT)};
@@ -1527,6 +1530,9 @@ inline std::pair<size_t, size_t> GetPNextChainStructAlignmentAndSize<VkPhysicalD
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_2_FEATURES_EXT:
             return {alignof(VkPhysicalDeviceExtendedDynamicState2FeaturesEXT),
                     sizeof(VkPhysicalDeviceExtendedDynamicState2FeaturesEXT)};
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_3_FEATURES_EXT:
+            return {alignof(VkPhysicalDeviceExtendedDynamicState3FeaturesEXT),
+                    sizeof(VkPhysicalDeviceExtendedDynamicState3FeaturesEXT)};
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_FEATURES_EXT:
             return {alignof(VkPhysicalDeviceExtendedDynamicStateFeaturesEXT),
                     sizeof(VkPhysicalDeviceExtendedDynamicStateFeaturesEXT)};
@@ -1701,6 +1707,9 @@ inline std::pair<size_t, size_t> GetPNextChainStructAlignmentAndSize<VkPhysicalD
             return {alignof(VkPhysicalDeviceDiscardRectanglePropertiesEXT), sizeof(VkPhysicalDeviceDiscardRectanglePropertiesEXT)};
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES:
             return {alignof(VkPhysicalDeviceDriverProperties), sizeof(VkPhysicalDeviceDriverProperties)};
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_3_PROPERTIES_EXT:
+            return {alignof(VkPhysicalDeviceExtendedDynamicState3PropertiesEXT),
+                    sizeof(VkPhysicalDeviceExtendedDynamicState3PropertiesEXT)};
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_MEMORY_HOST_PROPERTIES_EXT:
             return {alignof(VkPhysicalDeviceExternalMemoryHostPropertiesEXT),
                     sizeof(VkPhysicalDeviceExternalMemoryHostPropertiesEXT)};
@@ -5086,6 +5095,44 @@ inline std::pair<size_t, size_t> GetPNextChainStructAlignmentAndSize<VkPipelineC
 
 template <>
 inline std::pair<size_t, size_t> GetPNextChainStructAlignmentAndSize<VkApplicationParametersEXT>(VkStructureType type) {
+    switch (type) {
+        default:
+            // Unknown structure
+            return {0, 0};
+    }
+}
+
+template <>
+inline std::pair<size_t, size_t> GetPNextChainStructAlignmentAndSize<VkPhysicalDeviceExtendedDynamicState3FeaturesEXT>(
+    VkStructureType type) {
+    switch (type) {
+        default:
+            // Unknown structure
+            return {0, 0};
+    }
+}
+
+template <>
+inline std::pair<size_t, size_t> GetPNextChainStructAlignmentAndSize<VkPhysicalDeviceExtendedDynamicState3PropertiesEXT>(
+    VkStructureType type) {
+    switch (type) {
+        default:
+            // Unknown structure
+            return {0, 0};
+    }
+}
+
+template <>
+inline std::pair<size_t, size_t> GetPNextChainStructAlignmentAndSize<VkColorBlendEquationEXT>(VkStructureType type) {
+    switch (type) {
+        default:
+            // Unknown structure
+            return {0, 0};
+    }
+}
+
+template <>
+inline std::pair<size_t, size_t> GetPNextChainStructAlignmentAndSize<VkColorBlendAdvancedEXT>(VkStructureType type) {
     switch (type) {
         default:
             // Unknown structure

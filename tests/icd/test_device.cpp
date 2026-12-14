@@ -20,15 +20,31 @@ class DeviceTest : public IcdTest {
   public:
     DeviceTest() : IcdTest{} {}
 
-    template <typename T>
-    auto GetUnsupportedFeatures(T& f) -> std::array<std::reference_wrapper<decltype(f.shaderResourceResidency)>, 10> {
+    auto GetUnsupportedFeatures(VkPhysicalDeviceFeatures& f)
+        -> std::array<std::reference_wrapper<decltype(f.shaderResourceResidency)>, 10> {
         return {f.shaderResourceResidency,  f.sparseResidencyBuffer, f.sparseResidencyImage3D, f.sparseResidency4Samples,
                 f.sparseResidency16Samples, f.sparseBinding,         f.sparseResidencyImage2D, f.sparseResidency2Samples,
                 f.sparseResidency8Samples,  f.sparseResidencyAliased};
     }
 
-    template <typename T>
-    auto GetUnsupportedProperties(T& p)
+    auto GetUnsupportedFeatures(VkPhysicalDeviceExtendedDynamicState3FeaturesEXT& f)
+        -> std::array<std::reference_wrapper<decltype(f.extendedDynamicState3RasterizationStream)>, 13> {
+        return {f.extendedDynamicState3RasterizationStream,
+                f.extendedDynamicState3ProvokingVertexMode,
+                f.extendedDynamicState3DepthClipNegativeOneToOne,
+                f.extendedDynamicState3ViewportWScalingEnable,
+                f.extendedDynamicState3ViewportSwizzle,
+                f.extendedDynamicState3CoverageToColorEnable,
+                f.extendedDynamicState3CoverageToColorLocation,
+                f.extendedDynamicState3CoverageModulationMode,
+                f.extendedDynamicState3CoverageModulationTableEnable,
+                f.extendedDynamicState3CoverageModulationTable,
+                f.extendedDynamicState3CoverageReductionMode,
+                f.extendedDynamicState3RepresentativeFragmentTestEnable,
+                f.extendedDynamicState3ShadingRateImageEnable};
+    }
+
+    auto GetUnsupportedProperties(VkPhysicalDeviceProperties& p)
         -> std::array<std::reference_wrapper<decltype(p.sparseProperties.residencyStandard2DBlockShape)>, 5> {
         return {p.sparseProperties.residencyStandard2DBlockShape, p.sparseProperties.residencyStandard2DMultisampleBlockShape,
                 p.sparseProperties.residencyStandard3DBlockShape, p.sparseProperties.residencyAlignedMipSize,
@@ -104,6 +120,15 @@ TEST_F(DeviceTest, CreateInfo) {
         EXPECT_EQ(vksc::CreateDevice(physical_device, &create_info, nullptr, &device), VK_ERROR_FEATURE_NOT_PRESENT);
         feature.get() = VK_FALSE;
     }
+
+    auto eds3_features = vku::InitStruct<VkPhysicalDeviceExtendedDynamicState3FeaturesEXT>(&features2);
+    create_info.pNext = &eds3_features;
+
+    for (auto& feature : GetUnsupportedFeatures(eds3_features)) {
+        feature.get() = VK_TRUE;
+        EXPECT_EQ(vksc::CreateDevice(physical_device, &create_info, nullptr, &device), VK_ERROR_FEATURE_NOT_PRESENT);
+        feature.get() = VK_FALSE;
+    }
 }
 
 TEST_F(DeviceTest, GetPhysicalDeviceFeatures) {
@@ -128,12 +153,23 @@ TEST_F(DeviceTest, GetPhysicalDeviceFeatures) {
         for (auto& feature : GetUnsupportedFeatures(pFeatures->features)) {
             feature.get() = VK_TRUE;
         }
+
+        auto eds3_features = vku::FindStructInPNextChain<VkPhysicalDeviceExtendedDynamicState3FeaturesEXT>(pFeatures->pNext);
+        if (eds3_features != nullptr) {
+            for (auto& feature : GetUnsupportedFeatures(*eds3_features)) {
+                feature.get() = VK_TRUE;
+            }
+        }
     };
 
     auto sc_10_features = vku::InitStruct<VkPhysicalDeviceVulkanSC10Features>();
-    auto features2 = vku::InitStruct<VkPhysicalDeviceFeatures2>(&sc_10_features);
+    auto eds3_features = vku::InitStruct<VkPhysicalDeviceExtendedDynamicState3FeaturesEXT>(&sc_10_features);
+    auto features2 = vku::InitStruct<VkPhysicalDeviceFeatures2>(&eds3_features);
     vksc::GetPhysicalDeviceFeatures2(physical_device, &features2);
     for (auto& feature : GetUnsupportedFeatures(features2.features)) {
+        EXPECT_EQ(feature, VK_FALSE);
+    }
+    for (auto& feature : GetUnsupportedFeatures(eds3_features)) {
         EXPECT_EQ(feature, VK_FALSE);
     }
     EXPECT_EQ(sc_10_features.shaderAtomicInstructions, VK_TRUE);

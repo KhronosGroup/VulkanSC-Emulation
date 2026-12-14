@@ -438,6 +438,12 @@ void ConvertOutStructToVulkanSC<VkPhysicalDeviceExtendedDynamicState2FeaturesEXT
     VkPhysicalDeviceExtendedDynamicState2FeaturesEXT* p);
 template <>
 void ConvertOutStructToVulkanSC<VkPhysicalDeviceColorWriteEnableFeaturesEXT>(VkPhysicalDeviceColorWriteEnableFeaturesEXT* p);
+template <>
+void ConvertOutStructToVulkanSC<VkPhysicalDeviceExtendedDynamicState3FeaturesEXT>(
+    VkPhysicalDeviceExtendedDynamicState3FeaturesEXT* p);
+template <>
+void ConvertOutStructToVulkanSC<VkPhysicalDeviceExtendedDynamicState3PropertiesEXT>(
+    VkPhysicalDeviceExtendedDynamicState3PropertiesEXT* p);
 #ifdef VK_USE_PLATFORM_SCI
 template <>
 void ConvertOutStructToVulkanSC<VkPhysicalDeviceExternalSciSync2FeaturesNV>(VkPhysicalDeviceExternalSciSync2FeaturesNV* p);

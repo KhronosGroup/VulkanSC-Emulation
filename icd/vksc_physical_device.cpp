@@ -33,6 +33,24 @@ constexpr std::array<size_t, 10> UnsupportedFeatureOffsets() {
         offsetof(VkPhysicalDeviceFeatures, sparseResidency16Samples), offsetof(VkPhysicalDeviceFeatures, sparseResidencyAliased)};
 }
 
+constexpr std::array<size_t, 13> UnsupportedExtendedDynamicState3FeatureOffsets() {
+    // These features require extensions that are not supported in Vulkan SC.
+    using Features = VkPhysicalDeviceExtendedDynamicState3FeaturesEXT;
+    return {offsetof(Features, extendedDynamicState3RasterizationStream),
+            offsetof(Features, extendedDynamicState3ProvokingVertexMode),
+            offsetof(Features, extendedDynamicState3DepthClipNegativeOneToOne),
+            offsetof(Features, extendedDynamicState3ViewportWScalingEnable),
+            offsetof(Features, extendedDynamicState3ViewportSwizzle),
+            offsetof(Features, extendedDynamicState3CoverageToColorEnable),
+            offsetof(Features, extendedDynamicState3CoverageToColorLocation),
+            offsetof(Features, extendedDynamicState3CoverageModulationMode),
+            offsetof(Features, extendedDynamicState3CoverageModulationTableEnable),
+            offsetof(Features, extendedDynamicState3CoverageModulationTable),
+            offsetof(Features, extendedDynamicState3CoverageReductionMode),
+            offsetof(Features, extendedDynamicState3RepresentativeFragmentTestEnable),
+            offsetof(Features, extendedDynamicState3ShadingRateImageEnable)};
+}
+
 static utils::UUID GenerateUUID(const uint8_t uuid[VK_UUID_SIZE]) {
     // Mask XOR'd with the incoming UUID to update its timestamp to something new and unique
     uint8_t xor_mask[VK_UUID_SIZE] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -131,6 +149,14 @@ VkResult PhysicalDevice::CreateDevice(const VkDeviceCreateInfo* pCreateInfo, con
             }
         }
     }
+    auto eds3_features = vku::FindStructInPNextChain<VkPhysicalDeviceExtendedDynamicState3FeaturesEXT>(pCreateInfo->pNext);
+    if (eds3_features != nullptr) {
+        for (const auto& offset : UnsupportedExtendedDynamicState3FeatureOffsets()) {
+            if (*reinterpret_cast<const VkBool32*>(reinterpret_cast<const char*>(eds3_features) + offset) == VK_TRUE) {
+                return VK_ERROR_FEATURE_NOT_PRESENT;
+            }
+        }
+    }
     // Construct the Vulkan version of the create info with appropriate filtering and handle unwrapping
     icd::ShadowStack::Frame stack_frame{};
     VkDeviceCreateInfo vk_create_info = *pCreateInfo;
@@ -221,6 +247,14 @@ void PhysicalDevice::GetPhysicalDeviceFeatures2(VkPhysicalDeviceFeatures2* pFeat
     auto sc_10_features = vku::FindStructInPNextChain<VkPhysicalDeviceVulkanSC10Features>(pFeatures->pNext);
     if (sc_10_features != nullptr) {
         sc_10_features->shaderAtomicInstructions = VK_TRUE;
+    }
+
+    // Update physical device extension features to reflect Vulkan SC limitations
+    auto eds3_features = vku::FindStructInPNextChain<VkPhysicalDeviceExtendedDynamicState3FeaturesEXT>(pFeatures->pNext);
+    if (eds3_features != nullptr) {
+        for (const auto& offset : UnsupportedExtendedDynamicState3FeatureOffsets()) {
+            *reinterpret_cast<VkBool32*>(reinterpret_cast<char*>(eds3_features) + offset) = VK_FALSE;
+        }
     }
 }
 

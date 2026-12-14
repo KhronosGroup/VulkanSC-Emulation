@@ -98,6 +98,7 @@ const ExtensionMap& GetDeviceExtensionsMap() {
 #endif  // VK_USE_PLATFORM_SCI
         {ExtensionNumber::EXT_extended_dynamic_state2, VK_EXT_EXTENDED_DYNAMIC_STATE_2_SPEC_VERSION},
         {ExtensionNumber::EXT_color_write_enable, VK_EXT_COLOR_WRITE_ENABLE_SPEC_VERSION},
+        {ExtensionNumber::EXT_extended_dynamic_state3, VK_EXT_EXTENDED_DYNAMIC_STATE_3_SPEC_VERSION},
 #ifdef VK_USE_PLATFORM_SCI
         {ExtensionNumber::NV_external_sci_sync2, VK_NV_EXTERNAL_SCI_SYNC_2_SPEC_VERSION},
 #endif  // VK_USE_PLATFORM_SCI
@@ -186,6 +187,7 @@ ExtensionNumber GetExtensionNumber(const char* extension_name) {
         {"VK_EXT_extended_dynamic_state2", ExtensionNumber::EXT_extended_dynamic_state2},
         {"VK_EXT_color_write_enable", ExtensionNumber::EXT_color_write_enable},
         {"VK_EXT_application_parameters", ExtensionNumber::EXT_application_parameters},
+        {"VK_EXT_extended_dynamic_state3", ExtensionNumber::EXT_extended_dynamic_state3},
 #ifdef VK_USE_PLATFORM_SCI
         {"VK_NV_external_sci_sync2", ExtensionNumber::NV_external_sci_sync2},
 #endif  // VK_USE_PLATFORM_SCI
@@ -424,6 +426,9 @@ const char* GetExtensionName(ExtensionNumber extension_number) {
             break;
         case ExtensionNumber::EXT_application_parameters:
             return "VK_EXT_application_parameters";
+            break;
+        case ExtensionNumber::EXT_extended_dynamic_state3:
+            return "VK_EXT_extended_dynamic_state3";
             break;
 #ifdef VK_USE_PLATFORM_SCI
         case ExtensionNumber::NV_external_sci_sync2:

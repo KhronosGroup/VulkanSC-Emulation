@@ -9,7 +9,7 @@
             "cmake_options": [
                 "-DGEN_VULKANSC_COMBINED=ON"
             ],
-            "commit": "af2afa321073f88b799f7cca595bad8ce6045d1c"
+            "commit": "vksc1.0.23"
         },
         {
             "name": "Vulkan-Utility-Libraries",
@@ -17,7 +17,7 @@
             "sub_dir": "Vulkan-Utility-Libraries",
             "build_dir": "Vulkan-Utility-Libraries/build",
             "install_dir": "Vulkan-Utility-Libraries/build/install",
-            "commit": "6a2ce6380cbe2eecda0d4c3cf27ed095918bf07b",
+            "commit": "vksc1.0.23",
             "deps": [
                 {
                     "var_name": "VULKAN_HEADERS_INSTALL_DIR",
@@ -54,7 +54,7 @@
             "sub_dir": "Vulkan-Loader",
             "build_dir": "Vulkan-Loader/build",
             "install_dir": "Vulkan-Loader/build/install",
-            "commit": "76315592a7eba979352647e00df50445682bbec8",
+            "commit": "vksc1.0.23",
             "build_step": "skip",
             "optional": [
                 "tests"
@@ -123,7 +123,7 @@
             "sub_dir": "VulkanSC-pcutil",
             "build_dir": "VulkanSC-pcutil/build",
             "install_dir": "VulkanSC-pcutil/build/install",
-            "commit": "60f984d4358555da4a59629ce402ed58745deada",
+            "commit": "vksc1.0.23",
             "cmake_options": [
                 "-DUPDATE_DEPS=ON",
                 "-DPCJSON_ENABLE_INSTALL=ON",

@@ -2250,6 +2250,14 @@ void ConvertOutStructToVulkanSC<VkPhysicalDeviceExtendedDynamicState2FeaturesEXT
 
 template <>
 void ConvertOutStructToVulkanSC<VkPhysicalDeviceColorWriteEnableFeaturesEXT>(VkPhysicalDeviceColorWriteEnableFeaturesEXT* p) {}
+
+template <>
+void ConvertOutStructToVulkanSC<VkPhysicalDeviceExtendedDynamicState3FeaturesEXT>(
+    VkPhysicalDeviceExtendedDynamicState3FeaturesEXT* p) {}
+
+template <>
+void ConvertOutStructToVulkanSC<VkPhysicalDeviceExtendedDynamicState3PropertiesEXT>(
+    VkPhysicalDeviceExtendedDynamicState3PropertiesEXT* p) {}
 #ifdef VK_USE_PLATFORM_SCI
 
 template <>
@@ -2653,6 +2661,10 @@ void ConvertOutStructChainToVulkanSC<VkPhysicalDeviceFeatures2>(VkPhysicalDevice
             case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COLOR_WRITE_ENABLE_FEATURES_EXT:
                 ConvertOutStructToVulkanSC(reinterpret_cast<VkPhysicalDeviceColorWriteEnableFeaturesEXT*>(base));
                 break;
+
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_3_FEATURES_EXT:
+                ConvertOutStructToVulkanSC(reinterpret_cast<VkPhysicalDeviceExtendedDynamicState3FeaturesEXT*>(base));
+                break;
 #ifdef VK_USE_PLATFORM_SCI
 
             case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_SCI_SYNC_2_FEATURES_NV:
@@ -2836,6 +2848,10 @@ void ConvertOutStructChainToVulkanSC<VkPhysicalDeviceProperties2>(VkPhysicalDevi
 
             case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CUSTOM_BORDER_COLOR_PROPERTIES_EXT:
                 ConvertOutStructToVulkanSC(reinterpret_cast<VkPhysicalDeviceCustomBorderColorPropertiesEXT*>(base));
+                break;
+
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_3_PROPERTIES_EXT:
+                ConvertOutStructToVulkanSC(reinterpret_cast<VkPhysicalDeviceExtendedDynamicState3PropertiesEXT*>(base));
                 break;
 
             default:

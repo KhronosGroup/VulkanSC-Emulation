@@ -1000,6 +1000,191 @@ void CommandBufferMemoryTracker::CmdSetColorWriteEnableEXT(uint32_t attachmentCo
     }
 }
 
+void CommandBufferMemoryTracker::CmdSetDepthClampEnableEXT(VkBool32 depthClampEnable) {
+    if (status_ != VK_SUCCESS) {
+        return;
+    }
+    VkResult res = AllocateMemory(32);
+    if (res == VK_SUCCESS) {
+        NEXT::CmdSetDepthClampEnableEXT(depthClampEnable);
+    }
+}
+
+void CommandBufferMemoryTracker::CmdSetPolygonModeEXT(VkPolygonMode polygonMode) {
+    if (status_ != VK_SUCCESS) {
+        return;
+    }
+    VkResult res = AllocateMemory(32);
+    if (res == VK_SUCCESS) {
+        NEXT::CmdSetPolygonModeEXT(polygonMode);
+    }
+}
+
+void CommandBufferMemoryTracker::CmdSetRasterizationSamplesEXT(VkSampleCountFlagBits rasterizationSamples) {
+    if (status_ != VK_SUCCESS) {
+        return;
+    }
+    VkResult res = AllocateMemory(32);
+    if (res == VK_SUCCESS) {
+        NEXT::CmdSetRasterizationSamplesEXT(rasterizationSamples);
+    }
+}
+
+void CommandBufferMemoryTracker::CmdSetSampleMaskEXT(VkSampleCountFlagBits samples, const VkSampleMask* pSampleMask) {
+    if (status_ != VK_SUCCESS) {
+        return;
+    }
+    VkResult res = AllocateMemory(32);
+    if (res == VK_SUCCESS) {
+        NEXT::CmdSetSampleMaskEXT(samples, pSampleMask);
+    }
+}
+
+void CommandBufferMemoryTracker::CmdSetAlphaToCoverageEnableEXT(VkBool32 alphaToCoverageEnable) {
+    if (status_ != VK_SUCCESS) {
+        return;
+    }
+    VkResult res = AllocateMemory(32);
+    if (res == VK_SUCCESS) {
+        NEXT::CmdSetAlphaToCoverageEnableEXT(alphaToCoverageEnable);
+    }
+}
+
+void CommandBufferMemoryTracker::CmdSetAlphaToOneEnableEXT(VkBool32 alphaToOneEnable) {
+    if (status_ != VK_SUCCESS) {
+        return;
+    }
+    VkResult res = AllocateMemory(32);
+    if (res == VK_SUCCESS) {
+        NEXT::CmdSetAlphaToOneEnableEXT(alphaToOneEnable);
+    }
+}
+
+void CommandBufferMemoryTracker::CmdSetLogicOpEnableEXT(VkBool32 logicOpEnable) {
+    if (status_ != VK_SUCCESS) {
+        return;
+    }
+    VkResult res = AllocateMemory(32);
+    if (res == VK_SUCCESS) {
+        NEXT::CmdSetLogicOpEnableEXT(logicOpEnable);
+    }
+}
+
+void CommandBufferMemoryTracker::CmdSetColorBlendEnableEXT(uint32_t firstAttachment, uint32_t attachmentCount,
+                                                           const VkBool32* pColorBlendEnables) {
+    if (status_ != VK_SUCCESS) {
+        return;
+    }
+    VkResult res = AllocateMemory(32);
+    if (res == VK_SUCCESS) {
+        NEXT::CmdSetColorBlendEnableEXT(firstAttachment, attachmentCount, pColorBlendEnables);
+    }
+}
+
+void CommandBufferMemoryTracker::CmdSetColorBlendEquationEXT(uint32_t firstAttachment, uint32_t attachmentCount,
+                                                             const VkColorBlendEquationEXT* pColorBlendEquations) {
+    if (status_ != VK_SUCCESS) {
+        return;
+    }
+    VkResult res = AllocateMemory(32);
+    if (res == VK_SUCCESS) {
+        NEXT::CmdSetColorBlendEquationEXT(firstAttachment, attachmentCount, pColorBlendEquations);
+    }
+}
+
+void CommandBufferMemoryTracker::CmdSetColorWriteMaskEXT(uint32_t firstAttachment, uint32_t attachmentCount,
+                                                         const VkColorComponentFlags* pColorWriteMasks) {
+    if (status_ != VK_SUCCESS) {
+        return;
+    }
+    VkResult res = AllocateMemory(32);
+    if (res == VK_SUCCESS) {
+        NEXT::CmdSetColorWriteMaskEXT(firstAttachment, attachmentCount, pColorWriteMasks);
+    }
+}
+
+void CommandBufferMemoryTracker::CmdSetTessellationDomainOriginEXT(VkTessellationDomainOrigin domainOrigin) {
+    if (status_ != VK_SUCCESS) {
+        return;
+    }
+    VkResult res = AllocateMemory(32);
+    if (res == VK_SUCCESS) {
+        NEXT::CmdSetTessellationDomainOriginEXT(domainOrigin);
+    }
+}
+
+void CommandBufferMemoryTracker::CmdSetConservativeRasterizationModeEXT(
+    VkConservativeRasterizationModeEXT conservativeRasterizationMode) {
+    if (status_ != VK_SUCCESS) {
+        return;
+    }
+    VkResult res = AllocateMemory(32);
+    if (res == VK_SUCCESS) {
+        NEXT::CmdSetConservativeRasterizationModeEXT(conservativeRasterizationMode);
+    }
+}
+
+void CommandBufferMemoryTracker::CmdSetExtraPrimitiveOverestimationSizeEXT(float extraPrimitiveOverestimationSize) {
+    if (status_ != VK_SUCCESS) {
+        return;
+    }
+    VkResult res = AllocateMemory(32);
+    if (res == VK_SUCCESS) {
+        NEXT::CmdSetExtraPrimitiveOverestimationSizeEXT(extraPrimitiveOverestimationSize);
+    }
+}
+
+void CommandBufferMemoryTracker::CmdSetDepthClipEnableEXT(VkBool32 depthClipEnable) {
+    if (status_ != VK_SUCCESS) {
+        return;
+    }
+    VkResult res = AllocateMemory(32);
+    if (res == VK_SUCCESS) {
+        NEXT::CmdSetDepthClipEnableEXT(depthClipEnable);
+    }
+}
+
+void CommandBufferMemoryTracker::CmdSetSampleLocationsEnableEXT(VkBool32 sampleLocationsEnable) {
+    if (status_ != VK_SUCCESS) {
+        return;
+    }
+    VkResult res = AllocateMemory(32);
+    if (res == VK_SUCCESS) {
+        NEXT::CmdSetSampleLocationsEnableEXT(sampleLocationsEnable);
+    }
+}
+
+void CommandBufferMemoryTracker::CmdSetColorBlendAdvancedEXT(uint32_t firstAttachment, uint32_t attachmentCount,
+                                                             const VkColorBlendAdvancedEXT* pColorBlendAdvanced) {
+    if (status_ != VK_SUCCESS) {
+        return;
+    }
+    VkResult res = AllocateMemory(32);
+    if (res == VK_SUCCESS) {
+        NEXT::CmdSetColorBlendAdvancedEXT(firstAttachment, attachmentCount, pColorBlendAdvanced);
+    }
+}
+
+void CommandBufferMemoryTracker::CmdSetLineRasterizationModeEXT(VkLineRasterizationModeEXT lineRasterizationMode) {
+    if (status_ != VK_SUCCESS) {
+        return;
+    }
+    VkResult res = AllocateMemory(32);
+    if (res == VK_SUCCESS) {
+        NEXT::CmdSetLineRasterizationModeEXT(lineRasterizationMode);
+    }
+}
+
+void CommandBufferMemoryTracker::CmdSetLineStippleEnableEXT(VkBool32 stippledLineEnable) {
+    if (status_ != VK_SUCCESS) {
+        return;
+    }
+    VkResult res = AllocateMemory(32);
+    if (res == VK_SUCCESS) {
+        NEXT::CmdSetLineStippleEnableEXT(stippledLineEnable);
+    }
+}
+
 void CommandBufferMemoryTracker::FreeMemory() {
     SetStatus(VK_SUCCESS);
     VkResult res = command_pool_.FreeMemory(GetAllocatedMemorySize());

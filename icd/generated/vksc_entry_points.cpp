@@ -1409,6 +1409,95 @@ VKAPI_ATTR void VKAPI_CALL vkCmdSetColorWriteEnableEXT(VkCommandBuffer commandBu
     return vksc::CommandBuffer::FromHandle(commandBuffer)->CmdSetColorWriteEnableEXT(attachmentCount, pColorWriteEnables);
 }
 
+VKAPI_ATTR void VKAPI_CALL vkCmdSetDepthClampEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthClampEnable) {
+    return vksc::CommandBuffer::FromHandle(commandBuffer)->CmdSetDepthClampEnableEXT(depthClampEnable);
+}
+
+VKAPI_ATTR void VKAPI_CALL vkCmdSetPolygonModeEXT(VkCommandBuffer commandBuffer, VkPolygonMode polygonMode) {
+    return vksc::CommandBuffer::FromHandle(commandBuffer)->CmdSetPolygonModeEXT(polygonMode);
+}
+
+VKAPI_ATTR void VKAPI_CALL vkCmdSetRasterizationSamplesEXT(VkCommandBuffer commandBuffer,
+                                                           VkSampleCountFlagBits rasterizationSamples) {
+    return vksc::CommandBuffer::FromHandle(commandBuffer)->CmdSetRasterizationSamplesEXT(rasterizationSamples);
+}
+
+VKAPI_ATTR void VKAPI_CALL vkCmdSetSampleMaskEXT(VkCommandBuffer commandBuffer, VkSampleCountFlagBits samples,
+                                                 const VkSampleMask* pSampleMask) {
+    return vksc::CommandBuffer::FromHandle(commandBuffer)->CmdSetSampleMaskEXT(samples, pSampleMask);
+}
+
+VKAPI_ATTR void VKAPI_CALL vkCmdSetAlphaToCoverageEnableEXT(VkCommandBuffer commandBuffer, VkBool32 alphaToCoverageEnable) {
+    return vksc::CommandBuffer::FromHandle(commandBuffer)->CmdSetAlphaToCoverageEnableEXT(alphaToCoverageEnable);
+}
+
+VKAPI_ATTR void VKAPI_CALL vkCmdSetAlphaToOneEnableEXT(VkCommandBuffer commandBuffer, VkBool32 alphaToOneEnable) {
+    return vksc::CommandBuffer::FromHandle(commandBuffer)->CmdSetAlphaToOneEnableEXT(alphaToOneEnable);
+}
+
+VKAPI_ATTR void VKAPI_CALL vkCmdSetLogicOpEnableEXT(VkCommandBuffer commandBuffer, VkBool32 logicOpEnable) {
+    return vksc::CommandBuffer::FromHandle(commandBuffer)->CmdSetLogicOpEnableEXT(logicOpEnable);
+}
+
+VKAPI_ATTR void VKAPI_CALL vkCmdSetColorBlendEnableEXT(VkCommandBuffer commandBuffer, uint32_t firstAttachment,
+                                                       uint32_t attachmentCount, const VkBool32* pColorBlendEnables) {
+    return vksc::CommandBuffer::FromHandle(commandBuffer)
+        ->CmdSetColorBlendEnableEXT(firstAttachment, attachmentCount, pColorBlendEnables);
+}
+
+VKAPI_ATTR void VKAPI_CALL vkCmdSetColorBlendEquationEXT(VkCommandBuffer commandBuffer, uint32_t firstAttachment,
+                                                         uint32_t attachmentCount,
+                                                         const VkColorBlendEquationEXT* pColorBlendEquations) {
+    return vksc::CommandBuffer::FromHandle(commandBuffer)
+        ->CmdSetColorBlendEquationEXT(firstAttachment, attachmentCount, pColorBlendEquations);
+}
+
+VKAPI_ATTR void VKAPI_CALL vkCmdSetColorWriteMaskEXT(VkCommandBuffer commandBuffer, uint32_t firstAttachment,
+                                                     uint32_t attachmentCount, const VkColorComponentFlags* pColorWriteMasks) {
+    return vksc::CommandBuffer::FromHandle(commandBuffer)
+        ->CmdSetColorWriteMaskEXT(firstAttachment, attachmentCount, pColorWriteMasks);
+}
+
+VKAPI_ATTR void VKAPI_CALL vkCmdSetTessellationDomainOriginEXT(VkCommandBuffer commandBuffer,
+                                                               VkTessellationDomainOrigin domainOrigin) {
+    return vksc::CommandBuffer::FromHandle(commandBuffer)->CmdSetTessellationDomainOriginEXT(domainOrigin);
+}
+
+VKAPI_ATTR void VKAPI_CALL vkCmdSetConservativeRasterizationModeEXT(
+    VkCommandBuffer commandBuffer, VkConservativeRasterizationModeEXT conservativeRasterizationMode) {
+    return vksc::CommandBuffer::FromHandle(commandBuffer)->CmdSetConservativeRasterizationModeEXT(conservativeRasterizationMode);
+}
+
+VKAPI_ATTR void VKAPI_CALL vkCmdSetExtraPrimitiveOverestimationSizeEXT(VkCommandBuffer commandBuffer,
+                                                                       float extraPrimitiveOverestimationSize) {
+    return vksc::CommandBuffer::FromHandle(commandBuffer)
+        ->CmdSetExtraPrimitiveOverestimationSizeEXT(extraPrimitiveOverestimationSize);
+}
+
+VKAPI_ATTR void VKAPI_CALL vkCmdSetDepthClipEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthClipEnable) {
+    return vksc::CommandBuffer::FromHandle(commandBuffer)->CmdSetDepthClipEnableEXT(depthClipEnable);
+}
+
+VKAPI_ATTR void VKAPI_CALL vkCmdSetSampleLocationsEnableEXT(VkCommandBuffer commandBuffer, VkBool32 sampleLocationsEnable) {
+    return vksc::CommandBuffer::FromHandle(commandBuffer)->CmdSetSampleLocationsEnableEXT(sampleLocationsEnable);
+}
+
+VKAPI_ATTR void VKAPI_CALL vkCmdSetColorBlendAdvancedEXT(VkCommandBuffer commandBuffer, uint32_t firstAttachment,
+                                                         uint32_t attachmentCount,
+                                                         const VkColorBlendAdvancedEXT* pColorBlendAdvanced) {
+    return vksc::CommandBuffer::FromHandle(commandBuffer)
+        ->CmdSetColorBlendAdvancedEXT(firstAttachment, attachmentCount, pColorBlendAdvanced);
+}
+
+VKAPI_ATTR void VKAPI_CALL vkCmdSetLineRasterizationModeEXT(VkCommandBuffer commandBuffer,
+                                                            VkLineRasterizationModeEXT lineRasterizationMode) {
+    return vksc::CommandBuffer::FromHandle(commandBuffer)->CmdSetLineRasterizationModeEXT(lineRasterizationMode);
+}
+
+VKAPI_ATTR void VKAPI_CALL vkCmdSetLineStippleEnableEXT(VkCommandBuffer commandBuffer, VkBool32 stippledLineEnable) {
+    return vksc::CommandBuffer::FromHandle(commandBuffer)->CmdSetLineStippleEnableEXT(stippledLineEnable);
+}
+
 #ifdef VK_USE_PLATFORM_SCI
 VKAPI_ATTR VkResult VKAPI_CALL vkCreateSemaphoreSciSyncPoolNV(VkDevice device,
                                                               const VkSemaphoreSciSyncPoolCreateInfoNV* pCreateInfo,
