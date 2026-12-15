@@ -13,6 +13,8 @@
 #include "vk_instance.h"
 #include "icd_log.h"
 
+#include <vulkan/utility/vk_safe_struct.hpp>
+
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -36,6 +38,8 @@ class Instance : public Dispatchable<Instance, VkInstance>, public vk::Instance 
     uint32_t GetApiVersion() const { return api_version_; }
 
     InstanceDisplayManager& GetDisplayManager() { return display_manager_; }
+
+    const VkInstanceCreateInfo& GetCreateInfo() const { return *create_info_.ptr(); }
 
     void DestroyInstance(const VkAllocationCallbacks* pAllocator);
     VkResult EnumeratePhysicalDevices(uint32_t* pPhysicalDeviceCount, VkPhysicalDevice* pPhysicalDevices);
@@ -74,6 +78,8 @@ class Instance : public Dispatchable<Instance, VkInstance>, public vk::Instance 
     InstanceDisplayManager display_manager_;
 
     std::unordered_set<ExtensionNumber> enabled_extensions_{};
+
+    vku::safe_VkInstanceCreateInfo create_info_{};
 };
 
 }  // namespace vksc

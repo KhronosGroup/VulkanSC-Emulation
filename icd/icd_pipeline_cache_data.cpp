@@ -8,11 +8,11 @@
 #include "icd_pipeline_cache_data.h"
 #include "vksc_device.h"
 #include "vksc_instance.h"
+#include "vksc_global.h"
 
 #include <vulkan/utility/vk_struct_helper.hpp>
 #include <spirv-tools/optimizer.hpp>
 #include <spirv/unified1/spirv.hpp>
-#include <json/json.h>
 
 namespace icd {
 
@@ -32,9 +32,6 @@ VkResult PipelineStage::ValidateStage(const Pipeline& pipeline) const {
         // then no need to redo validation
         return VK_SUCCESS;
     }
-
-    // TODO: We should probably validate the pipeline JSON PhysicalDeviceFeatures against the device create features
-    // although anything that does affect the SPIR-V semantics is expected to be caught by SPIR-V validation
 
     // Validate SPIR-V
     spv_target_env spirv_environment = GetDevice().GetSpirvEnvironment();
@@ -79,7 +76,9 @@ VkResult PipelineStage::CreateShaderModule(const Pipeline& pipeline, const std::
 }
 
 Pipeline::Pipeline(const PipelineCache& pipeline_cache, const utils::UUID& id, uint64_t memory_size)
-    : device_(pipeline_cache.GetDevice()), id_(id), memory_size_(memory_size), stages_() {}
+    : device_(pipeline_cache.GetDevice()), id_(id), memory_size_(memory_size), stages_(), pipeline_json_parser_(vpjCreateParser()) {
+    vpjSetAcceptLegacyInvalidInputData(pipeline_json_parser_, !vksc::ICD.Environment().StrictPipelineJsonParsing());
+}
 
 PipelineCache::PipelineCache(vksc::Device& device, const VkPipelineCacheCreateInfo& create_info) : device_(device), pipelines_() {
     if (create_info.pInitialData == nullptr) {
@@ -95,14 +94,16 @@ PipelineCache::PipelineCache(vksc::Device& device, const VkPipelineCacheCreateIn
 
     for (uint32_t pipeline_idx = 0; pipeline_idx < data.PipelineIndexCount(); ++pipeline_idx) {
         std::vector<std::string> entry_points{};
-        if (!ValidatePipelineCacheDataEntry(data, pipeline_idx, &entry_points)) {
-            valid_ = false;
-            return;
-        }
 
         auto entry = data.PipelineIndexEntry(pipeline_idx);
         auto id = entry.PipelineID();
         icd::Pipeline pipeline(*this, id, entry->pipelineMemorySize);
+
+        if (!ValidatePipelineCacheDataEntry(data, pipeline_idx, pipeline, &entry_points)) {
+            valid_ = false;
+            return;
+        }
+
         for (uint32_t stage_idx = 0; stage_idx < entry.StageIndexCount(); ++stage_idx) {
             if (!pipeline.AddStage(
                     icd::PipelineStage(pipeline, stage_idx, entry.StageSPIRV(stage_idx), std::move(entry_points[stage_idx])))) {
@@ -162,7 +163,7 @@ bool PipelineCache::ValidatePipelineCacheDataHeader(const icd::PipelineCacheData
     return true;
 }
 
-bool PipelineCache::ValidatePipelineCacheDataEntry(const icd::PipelineCacheData& data, uint32_t pipeline_idx,
+bool PipelineCache::ValidatePipelineCacheDataEntry(const icd::PipelineCacheData& data, uint32_t pipeline_idx, Pipeline& pipeline,
                                                    std::vector<std::string>* entry_points) {
     auto entry = data.PipelineIndexEntry(pipeline_idx);
     if (!entry) {
@@ -186,53 +187,59 @@ bool PipelineCache::ValidatePipelineCacheDataEntry(const icd::PipelineCacheData&
         return false;
     }
 
-    Json::Value json{};
     {
-        // Parse pipeline JSON
-        std::string json_string(entry.JSONData(), static_cast<std::size_t>(entry.JSONDataSize()));
-        std::istringstream json_stream(json_string);
-        std::string json_error;
-        Json::CharReaderBuilder builder{};
-        if (!Json::parseFromStream(builder, json_stream, &json, &json_error)) {
+        const auto get_pipeline_type = [](const VpjData& pipeline_data) {
+            const VkBaseInStructure* in_struct =
+                reinterpret_cast<const VkBaseInStructure*>(pipeline_data.graphicsPipelineState.pGraphicsPipeline);
+            return in_struct->sType;
+        };
+
+        const char* messages = nullptr;
+        if (!vpjParsePipelineJson(pipeline.GetPipelineJsonParser(), entry.JSONData(), &pipeline.GetPipelineJsonData(), &messages)) {
             GetDevice().Log().Error("VKSC-EMU-PipelineCacheData-InvalidJson",
                                     "Failed to parse JSON data for pipeline (%s) in pipeline cache data (%p):\n%s",
-                                    entry.PipelineID().toString().c_str(), data.Data(), json_error.c_str());
+                                    entry.PipelineID().toString().c_str(), data.Data(), messages);
             return false;
         }
 
-        // Extract stage infos
-        std::vector<Json::Value> stage_info{};
-        auto graphics_pipe_state = json["GraphicsPipelineState"];
-        if (graphics_pipe_state != Json::nullValue) {
-            const uint32_t stage_count = graphics_pipe_state["GraphicsPipeline"]["stageCount"].asUInt();
-            stage_info.reserve(stage_count);
-            for (uint32_t stage_idx = 0; stage_idx < stage_count; ++stage_idx) {
-                stage_info.emplace_back(graphics_pipe_state["GraphicsPipeline"]["pStages"][stage_idx]);
+        uint32_t stage_count = 0;
+        const VkPipelineShaderStageCreateInfo* stages = nullptr;
+
+        switch (get_pipeline_type(pipeline.GetPipelineJsonData())) {
+            case VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO: {
+                const VkGraphicsPipelineCreateInfo* graphics_pipeline = static_cast<const VkGraphicsPipelineCreateInfo*>(
+                    pipeline.GetPipelineJsonData().graphicsPipelineState.pGraphicsPipeline);
+                stage_count = graphics_pipeline->stageCount;
+                stages = graphics_pipeline->pStages;
+                break;
             }
+            case VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO: {
+                const VkComputePipelineCreateInfo* compute_pipeline = static_cast<const VkComputePipelineCreateInfo*>(
+                    pipeline.GetPipelineJsonData().computePipelineState.pComputePipeline);
+                stage_count = 1;
+                stages = &compute_pipeline->stage;
+                break;
+            }
+            default:
+                GetDevice().Log().Error("VKSC-EMU-PipelineCacheData-InvalidJson",
+                                        "Unknown pipeline type in JSON for pipeline (%s) from pipeline cache data (%p)",
+                                        entry.PipelineID().toString().c_str(), data.Data());
+                return false;
         }
-        auto compute_pipe_state = json["ComputePipelineState"];
-        if (compute_pipe_state != Json::nullValue) {
-            stage_info.emplace_back(compute_pipe_state["ComputePipeline"]["stage"]);
-        }
-        if (graphics_pipe_state == Json::nullValue && compute_pipe_state == Json::nullValue) {
-            GetDevice().Log().Error(
-                "VKSC-EMU-PipelineCacheData-InvalidJson",
-                "JSON data for pipeline (%s) is missing graphics or compute pipeline stage in pipeline cache data (%p)",
-                entry.PipelineID().toString().c_str(), data.Data());
-            return false;
-        }
-        if (stage_info.size() != entry.StageIndexCount()) {
+
+        if (stage_count != entry.StageIndexCount()) {
             GetDevice().Log().Error("VKSC-EMU-PipelineCacheData-InvalidJson",
                                     "JSON data stage count (%zu) for pipeline (%s) does not match stage index entry count (%u) for "
                                     "pipeline (%s) in pipeline cache data (%p)",
-                                    stage_info.size(), entry.StageIndexCount(), entry.PipelineID().toString().c_str(), data.Data());
+                                    stage_count, entry.StageIndexCount(), entry.PipelineID().toString().c_str(), data.Data());
             return false;
         }
 
         // Collect entry point names
-        entry_points->reserve(stage_info.size());
-        for (const auto& stage : stage_info) {
-            entry_points->emplace_back(stage["pName"].asString());
+        entry_points->reserve(stage_count);
+        for (uint32_t stage_idx = 0; stage_idx < stage_count; stage_idx++) {
+            const auto& stage = stages[stage_idx];
+            entry_points->emplace_back(stage.pName);
         }
     }
 

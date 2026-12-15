@@ -24,6 +24,8 @@ EnvironmentHelper::EnvironmentHelper()
       max_logical_devices_(ParseMaxLogicalDevices()),
       emulated_display_count_(ParseEmulatedDisplayCount()),
       emulated_display_config_(getenv("VKSC_EMULATION_DISPLAY_CONFIG")),
+      strict_pipeline_json_parsing_(ParseStrictPipelineJsonParsing()),
+      allow_pipeline_json_data_mismatch_(ParseAllowPipelineJsonDataMismatch()),
       private_envs_(InitPrivateEnvs()),
       layered_envs_(InitLayeredEnvs()) {}
 
@@ -92,7 +94,7 @@ bool EnvironmentHelper::ParseRecyclePipelineMemory() {
     auto env_var_value = getenv("VKSC_EMULATION_RECYCLE_PIPELINE_MEMORY");
     if (env_var_value != nullptr) {
         std::string_view value(env_var_value);
-        if (value == "1") return false;
+        if (value == "0") return false;
     }
     // Default to recycling
     return true;
@@ -124,6 +126,26 @@ uint32_t EnvironmentHelper::ParseEmulatedDisplayCount() {
         value = atoi(env_var_value);
     }
     return value;
+}
+
+bool EnvironmentHelper::ParseStrictPipelineJsonParsing() {
+    auto env_var_value = getenv("VKSC_EMULATION_STRICT_PIPELINE_JSON_PARSING");
+    if (env_var_value != nullptr) {
+        std::string_view value(env_var_value);
+        if (value == "1") return true;
+    }
+    // Default to relaxed parsing
+    return false;
+}
+
+bool EnvironmentHelper::ParseAllowPipelineJsonDataMismatch() {
+    auto env_var_value = getenv("VKSC_EMULATION_ALLOW_PIPELINE_JSON_DATA_MISMATCH");
+    if (env_var_value != nullptr) {
+        std::string_view value(env_var_value);
+        if (value == "1") return true;
+    }
+    // Default to not allow mismatch
+    return false;
 }
 
 const std::unordered_map<const char*, std::string> EnvironmentHelper::InitPrivateEnvs() {

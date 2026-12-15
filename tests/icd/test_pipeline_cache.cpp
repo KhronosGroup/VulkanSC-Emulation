@@ -1248,3 +1248,519 @@ TEST_F(PipelineCacheTest, PipelinePoolUsage) {
 
     DestroyDevice();
 }
+
+TEST_F(PipelineCacheTest, ValidateComputePipelines) {
+    TEST_DESCRIPTION("Test compute pipeline create validation");
+
+    const char* pipeline_uuid = "b23d0e5c-70a0-4d67-8781-99ec3798ed31";
+
+    PipelineCacheInfo caches;
+    // clang-format off
+    caches.in_pipeline_pools = {
+        PipelinePoolDesc{8192, 3}
+    };
+    caches.in_pipeline_caches = {
+        PipelineCacheDesc{
+            {
+                PipelineDesc{
+                    pipeline_uuid,
+                    6512,
+                    kSampleComputePipelineJsonWithFeatures,
+                    {
+                        CompileSPV(kSampleComputeShaderSpv),
+                    }
+                }
+            }
+        }
+    };
+    // clang-format on
+
+    EnableInstanceExtension(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+
+    VkMockShaderModules mock_shader_modules(caches);
+
+    BuildPipelineCaches(caches);
+
+    VkPhysicalDeviceTimelineSemaphoreFeatures timeLine_semaphore_features = vku::InitStructHelper();
+    timeLine_semaphore_features.timelineSemaphore = VK_TRUE;
+    timeLine_semaphore_features.pNext = &caches.out_object_reservation_info;
+
+    auto device_create_info = GetDefaultDeviceCreateInfo(&timeLine_semaphore_features);
+    auto device = InitDevice(&device_create_info);
+
+    VkPipelineCache cache = VK_NULL_HANDLE;
+    ASSERT_EQ(vksc::CreatePipelineCache(device, &caches.out_pipeline_cache_create_info[0], nullptr, &cache), VK_SUCCESS);
+
+    VkMockObject<VkPipeline> mock_pipelines[3] = {};
+
+    // CreateComputePipelines is called multiple times, once for each requested pipeline
+    uint32_t num_calls = 0;
+    vkmock::CreateComputePipelines = [&](auto, auto pipelineCache, auto createInfoCount, auto pCreateInfos, auto, auto pPipelines) {
+        // VkPipelineOfflineCreateInfo should not be passed down to the Vulkan driver
+        EXPECT_EQ(vku::FindStructInPNextChain<VkPipelineOfflineCreateInfo>(pCreateInfos[0].pNext), nullptr);
+
+        if (num_calls < 3) {
+            pPipelines[0] = mock_pipelines[num_calls].handle();
+        }
+        num_calls++;
+
+        return VK_SUCCESS;
+    };
+
+    auto offline_info = vku::InitStruct<VkPipelineOfflineCreateInfo>();
+    utils::UUID(pipeline_uuid).CopyToArray(offline_info.pipelineIdentifier);
+    offline_info.matchControl = VK_PIPELINE_MATCH_CONTROL_APPLICATION_UUID_EXACT_MATCH;
+    offline_info.poolEntrySize = 8192;
+
+    VkSpecializationInfo specialization_info{};
+
+    std::vector<VkComputePipelineCreateInfo> create_infos(3, vku::InitStruct<VkComputePipelineCreateInfo>(&offline_info));
+    for (auto& create_info : create_infos) {
+        create_info.stage.stage = VK_SHADER_STAGE_COMPUTE_BIT;
+        create_info.stage.pSpecializationInfo = &specialization_info;
+    }
+
+    VkPipeline pipelines[3] = {};
+    ASSERT_EQ(vksc::CreateComputePipelines(device, cache, 3, create_infos.data(), nullptr, pipelines), VK_SUCCESS);
+
+    EXPECT_NE(pipelines[0], VK_NULL_HANDLE);
+    EXPECT_NE(pipelines[1], VK_NULL_HANDLE);
+    EXPECT_NE(pipelines[2], VK_NULL_HANDLE);
+
+    EXPECT_EQ(num_calls, 3);
+
+    for (uint32_t i = 0; i < 3; ++i) {
+        vkmock::DestroyPipeline = [&](auto, auto pipeline, auto) { EXPECT_EQ(pipeline, mock_pipelines[i].handle()); };
+
+        vksc::DestroyPipeline(device, pipelines[i], nullptr);
+    }
+
+    vksc::DestroyPipelineCache(device, cache, nullptr);
+
+    DestroyDevice();
+}
+
+TEST_F(PipelineCacheTest, ValidateComputePipelinesMissingFeature) {
+    TEST_DESCRIPTION("Test missing device feature at compute pipeline create validation");
+
+    const char* pipeline_uuid = "b23d0e5c-70a0-4d67-8781-99ec3798ed31";
+
+    PipelineCacheInfo caches;
+    // clang-format off
+    caches.in_pipeline_pools = {
+        PipelinePoolDesc{8192, 3}
+    };
+    caches.in_pipeline_caches = {
+        PipelineCacheDesc{
+            {
+                PipelineDesc{
+                    pipeline_uuid,
+                    6512,
+                    kSampleComputePipelineJson,
+                    {
+                        CompileSPV(kSampleComputeShaderSpv),
+                    }
+                }
+            }
+        }
+    };
+    // clang-format on
+
+    EnableInstanceExtension(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+
+    VkMockShaderModules mock_shader_modules(caches);
+
+    auto device = InitDeviceWithPipelineCaches(caches);
+
+    VkPipelineCache cache = VK_NULL_HANDLE;
+    ASSERT_EQ(vksc::CreatePipelineCache(device, &caches.out_pipeline_cache_create_info[0], nullptr, &cache), VK_SUCCESS);
+
+    VkMockObject<VkPipeline> mock_pipelines[3] = {};
+
+    // CreateComputePipelines is called multiple times, once for each requested pipeline
+    uint32_t num_calls = 0;
+    vkmock::CreateComputePipelines = [&](auto, auto pipelineCache, auto createInfoCount, auto pCreateInfos, auto, auto pPipelines) {
+        if (num_calls < 3) {
+            pPipelines[0] = mock_pipelines[num_calls].handle();
+        }
+        num_calls++;
+
+        return VK_SUCCESS;
+    };
+
+    auto offline_info = vku::InitStruct<VkPipelineOfflineCreateInfo>();
+    utils::UUID(pipeline_uuid).CopyToArray(offline_info.pipelineIdentifier);
+    offline_info.matchControl = VK_PIPELINE_MATCH_CONTROL_APPLICATION_UUID_EXACT_MATCH;
+    offline_info.poolEntrySize = 8192;
+
+    VkSpecializationInfo specialization_info{};
+
+    std::vector<VkComputePipelineCreateInfo> create_infos(3, vku::InitStruct<VkComputePipelineCreateInfo>(&offline_info));
+    for (auto& create_info : create_infos) {
+        create_info.stage.stage = VK_SHADER_STAGE_COMPUTE_BIT;
+        create_info.stage.pSpecializationInfo = &specialization_info;
+    }
+
+    VkPipeline pipelines[3] = {};
+    ASSERT_EQ(vksc::CreateComputePipelines(device, cache, 3, create_infos.data(), nullptr, pipelines), VK_ERROR_VALIDATION_FAILED);
+
+    EXPECT_EQ(pipelines[0], VK_NULL_HANDLE);
+    EXPECT_EQ(pipelines[1], VK_NULL_HANDLE);
+    EXPECT_EQ(pipelines[2], VK_NULL_HANDLE);
+
+    EXPECT_EQ(num_calls, 0);
+
+    vksc::DestroyPipelineCache(device, cache, nullptr);
+
+    DestroyDevice();
+}
+
+TEST_F(PipelineCacheTest, ValidateComputePipelinesMissingExtension) {
+    TEST_DESCRIPTION("Test missing device extension at compute pipeline creation");
+
+    const char* pipeline_uuid = "b23d0e5c-70a0-4d67-8781-99ec3798ed31";
+
+    PipelineCacheInfo caches;
+    // clang-format off
+    caches.in_pipeline_pools = {
+        PipelinePoolDesc{8192, 3}
+    };
+    caches.in_pipeline_caches = {
+        PipelineCacheDesc{
+            {
+                PipelineDesc{
+                    pipeline_uuid,
+                    6512,
+                    kSampleComputePipelineJsonWithFeatures,
+                    {
+                        CompileSPV(kSampleComputeShaderSpv),
+                    }
+                }
+            }
+        }
+    };
+    // clang-format on
+
+    VkMockShaderModules mock_shader_modules(caches);
+
+    BuildPipelineCaches(caches);
+
+    VkPhysicalDeviceTimelineSemaphoreFeatures timeLine_semaphore_features = vku::InitStructHelper();
+    timeLine_semaphore_features.timelineSemaphore = VK_TRUE;
+    timeLine_semaphore_features.pNext = &caches.out_object_reservation_info;
+
+    auto device_create_info = GetDefaultDeviceCreateInfo(&timeLine_semaphore_features);
+    auto device = InitDevice(&device_create_info);
+
+    VkPipelineCache cache = VK_NULL_HANDLE;
+    ASSERT_EQ(vksc::CreatePipelineCache(device, &caches.out_pipeline_cache_create_info[0], nullptr, &cache), VK_SUCCESS);
+
+    VkMockObject<VkPipeline> mock_pipelines[3] = {};
+
+    // CreateComputePipelines is called multiple times, once for each requested pipeline
+    uint32_t num_calls = 0;
+    vkmock::CreateComputePipelines = [&](auto, auto pipelineCache, auto createInfoCount, auto pCreateInfos, auto, auto pPipelines) {
+        // VkPipelineOfflineCreateInfo should not be passed down to the Vulkan driver
+        EXPECT_EQ(vku::FindStructInPNextChain<VkPipelineOfflineCreateInfo>(pCreateInfos[0].pNext), nullptr);
+
+        if (num_calls < 3) {
+            pPipelines[0] = mock_pipelines[num_calls].handle();
+        }
+        num_calls++;
+
+        return VK_SUCCESS;
+    };
+
+    auto offline_info = vku::InitStruct<VkPipelineOfflineCreateInfo>();
+    utils::UUID(pipeline_uuid).CopyToArray(offline_info.pipelineIdentifier);
+    offline_info.matchControl = VK_PIPELINE_MATCH_CONTROL_APPLICATION_UUID_EXACT_MATCH;
+    offline_info.poolEntrySize = 8192;
+
+    VkSpecializationInfo specialization_info{};
+
+    std::vector<VkComputePipelineCreateInfo> create_infos(3, vku::InitStruct<VkComputePipelineCreateInfo>(&offline_info));
+    for (auto& create_info : create_infos) {
+        create_info.stage.stage = VK_SHADER_STAGE_COMPUTE_BIT;
+        create_info.stage.pSpecializationInfo = &specialization_info;
+    }
+
+    VkPipeline pipelines[3] = {};
+    ASSERT_EQ(vksc::CreateComputePipelines(device, cache, 3, create_infos.data(), nullptr, pipelines), VK_ERROR_VALIDATION_FAILED);
+
+    EXPECT_EQ(pipelines[0], VK_NULL_HANDLE);
+    EXPECT_EQ(pipelines[1], VK_NULL_HANDLE);
+    EXPECT_EQ(pipelines[2], VK_NULL_HANDLE);
+
+    EXPECT_EQ(num_calls, 0);
+
+    vksc::DestroyPipelineCache(device, cache, nullptr);
+
+    DestroyDevice();
+}
+
+TEST_F(PipelineCacheTest, ValidateGraphicsPipelines) {
+    TEST_DESCRIPTION("Test graphics pipeline create validation");
+
+    const char* pipeline_uuid = "1265a236-e369-11ed-b5ea-0242ac120002";
+
+    PipelineCacheInfo caches;
+    // clang-format off
+    caches.in_pipeline_pools = {
+        PipelinePoolDesc{65536, 3}
+    };
+    caches.in_pipeline_caches = {
+        PipelineCacheDesc{
+            {
+                PipelineDesc{
+                    pipeline_uuid,
+                    49658,
+                    kSampleGraphicsPipelineJsonWithFeatures,
+                    {
+                        CompileSPV(kSampleVertexShaderSpv),
+                        CompileSPV(kSampleFragmentShaderSpv)
+                    }
+                }
+            }
+        }
+    };
+    // clang-format on
+
+    EnableInstanceExtension(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+
+    VkMockShaderModules mock_shader_modules(caches);
+
+    BuildPipelineCaches(caches);
+
+    VkPhysicalDeviceTimelineSemaphoreFeatures timeLine_semaphore_features = vku::InitStructHelper();
+    timeLine_semaphore_features.timelineSemaphore = VK_TRUE;
+    timeLine_semaphore_features.pNext = &caches.out_object_reservation_info;
+
+    auto device_create_info = GetDefaultDeviceCreateInfo(&timeLine_semaphore_features);
+    auto device = InitDevice(&device_create_info);
+
+    VkPipelineCache cache = VK_NULL_HANDLE;
+    ASSERT_EQ(vksc::CreatePipelineCache(device, &caches.out_pipeline_cache_create_info[0], nullptr, &cache), VK_SUCCESS);
+
+    VkMockObject<VkPipeline> mock_pipelines[3] = {};
+
+    // CreateGraphicsPipelines is called multiple times, once for each requested pipeline
+    uint32_t num_calls = 0;
+    vkmock::CreateGraphicsPipelines = [&](auto, auto pipelineCache, auto createInfoCount, auto pCreateInfos, auto,
+                                          auto pPipelines) {
+        if (num_calls < 3) {
+            pPipelines[0] = mock_pipelines[num_calls].handle();
+        }
+        num_calls++;
+
+        return VK_SUCCESS;
+    };
+
+    VkSpecializationInfo specialization_info{};
+
+    std::vector<VkPipelineShaderStageCreateInfo> stage_infos(2, vku::InitStruct<VkPipelineShaderStageCreateInfo>());
+    stage_infos[0].stage = VK_SHADER_STAGE_VERTEX_BIT;
+    stage_infos[0].pSpecializationInfo = &specialization_info;
+    stage_infos[1].stage = VK_SHADER_STAGE_FRAGMENT_BIT;
+    stage_infos[1].pSpecializationInfo = &specialization_info;
+
+    auto offline_info = vku::InitStruct<VkPipelineOfflineCreateInfo>();
+    utils::UUID(pipeline_uuid).CopyToArray(offline_info.pipelineIdentifier);
+    offline_info.matchControl = VK_PIPELINE_MATCH_CONTROL_APPLICATION_UUID_EXACT_MATCH;
+    offline_info.poolEntrySize = 65536;
+
+    std::vector<VkGraphicsPipelineCreateInfo> create_infos(3, vku::InitStruct<VkGraphicsPipelineCreateInfo>(&offline_info));
+    for (auto& create_info : create_infos) {
+        create_info.stageCount = 2;
+        create_info.pStages = stage_infos.data();
+    }
+
+    VkPipeline pipelines[3] = {};
+    ASSERT_EQ(vksc::CreateGraphicsPipelines(device, cache, 3, create_infos.data(), nullptr, pipelines), VK_SUCCESS);
+
+    EXPECT_NE(pipelines[0], VK_NULL_HANDLE);
+    EXPECT_NE(pipelines[1], VK_NULL_HANDLE);
+    EXPECT_NE(pipelines[2], VK_NULL_HANDLE);
+
+    EXPECT_EQ(num_calls, 3);
+
+    for (uint32_t i = 0; i < 3; ++i) {
+        vkmock::DestroyPipeline = [&](auto, auto pipeline, auto) { EXPECT_EQ(pipeline, mock_pipelines[i].handle()); };
+
+        vksc::DestroyPipeline(device, pipelines[i], nullptr);
+    }
+
+    vksc::DestroyPipelineCache(device, cache, nullptr);
+
+    DestroyDevice();
+}
+
+TEST_F(PipelineCacheTest, ValidateGraphicsPipelinesMissingFeature) {
+    TEST_DESCRIPTION("Test missing device feature at graphics pipeline creation");
+
+    const char* pipeline_uuid = "1265a236-e369-11ed-b5ea-0242ac120002";
+
+    PipelineCacheInfo caches;
+    // clang-format off
+    caches.in_pipeline_pools = {
+        PipelinePoolDesc{65536, 3}
+    };
+    caches.in_pipeline_caches = {
+        PipelineCacheDesc{
+            {
+                PipelineDesc{
+                    pipeline_uuid,
+                    49658,
+                    kSampleGraphicsPipelineJsonWithFeatures,
+                    {
+                        CompileSPV(kSampleVertexShaderSpv),
+                        CompileSPV(kSampleFragmentShaderSpv)
+                    }
+                }
+            }
+        }
+    };
+    // clang-format on
+
+    EnableInstanceExtension(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+
+    VkMockShaderModules mock_shader_modules(caches);
+
+    auto device = InitDeviceWithPipelineCaches(caches);
+
+    VkPipelineCache cache = VK_NULL_HANDLE;
+    ASSERT_EQ(vksc::CreatePipelineCache(device, &caches.out_pipeline_cache_create_info[0], nullptr, &cache), VK_SUCCESS);
+
+    VkMockObject<VkPipeline> mock_pipelines[3] = {};
+
+    // CreateGraphicsPipelines is called multiple times, once for each requested pipeline
+    uint32_t num_calls = 0;
+    vkmock::CreateGraphicsPipelines = [&](auto, auto pipelineCache, auto createInfoCount, auto pCreateInfos, auto,
+                                          auto pPipelines) {
+        if (num_calls < 3) {
+            pPipelines[0] = mock_pipelines[num_calls].handle();
+        }
+        num_calls++;
+
+        return VK_SUCCESS;
+    };
+
+    VkSpecializationInfo specialization_info{};
+
+    std::vector<VkPipelineShaderStageCreateInfo> stage_infos(2, vku::InitStruct<VkPipelineShaderStageCreateInfo>());
+    stage_infos[0].stage = VK_SHADER_STAGE_VERTEX_BIT;
+    stage_infos[0].pSpecializationInfo = &specialization_info;
+    stage_infos[1].stage = VK_SHADER_STAGE_FRAGMENT_BIT;
+    stage_infos[1].pSpecializationInfo = &specialization_info;
+
+    auto offline_info = vku::InitStruct<VkPipelineOfflineCreateInfo>();
+    utils::UUID(pipeline_uuid).CopyToArray(offline_info.pipelineIdentifier);
+    offline_info.matchControl = VK_PIPELINE_MATCH_CONTROL_APPLICATION_UUID_EXACT_MATCH;
+    offline_info.poolEntrySize = 65536;
+
+    std::vector<VkGraphicsPipelineCreateInfo> create_infos(3, vku::InitStruct<VkGraphicsPipelineCreateInfo>(&offline_info));
+    for (auto& create_info : create_infos) {
+        create_info.stageCount = 2;
+        create_info.pStages = stage_infos.data();
+    }
+
+    VkPipeline pipelines[3] = {};
+    ASSERT_EQ(vksc::CreateGraphicsPipelines(device, cache, 3, create_infos.data(), nullptr, pipelines), VK_ERROR_VALIDATION_FAILED);
+
+    EXPECT_EQ(pipelines[0], VK_NULL_HANDLE);
+    EXPECT_EQ(pipelines[1], VK_NULL_HANDLE);
+    EXPECT_EQ(pipelines[2], VK_NULL_HANDLE);
+
+    EXPECT_EQ(num_calls, 0);
+
+    vksc::DestroyPipelineCache(device, cache, nullptr);
+
+    DestroyDevice();
+}
+
+TEST_F(PipelineCacheTest, ValidateGraphicsPipelinesMissingExtension) {
+    TEST_DESCRIPTION("Test missing device extension at graphics pipeline creation");
+
+    const char* pipeline_uuid = "1265a236-e369-11ed-b5ea-0242ac120002";
+
+    PipelineCacheInfo caches;
+    // clang-format off
+    caches.in_pipeline_pools = {
+        PipelinePoolDesc{65536, 3}
+    };
+    caches.in_pipeline_caches = {
+        PipelineCacheDesc{
+            {
+                PipelineDesc{
+                    pipeline_uuid,
+                    49658,
+                    kSampleGraphicsPipelineJsonWithFeatures,
+                    {
+                        CompileSPV(kSampleVertexShaderSpv),
+                        CompileSPV(kSampleFragmentShaderSpv)
+                    }
+                }
+            }
+        }
+    };
+    // clang-format on
+
+    VkMockShaderModules mock_shader_modules(caches);
+
+    BuildPipelineCaches(caches);
+
+    VkPhysicalDeviceTimelineSemaphoreFeatures timeLine_semaphore_features = vku::InitStructHelper();
+    timeLine_semaphore_features.timelineSemaphore = VK_TRUE;
+    timeLine_semaphore_features.pNext = &caches.out_object_reservation_info;
+
+    auto device_create_info = GetDefaultDeviceCreateInfo(&timeLine_semaphore_features);
+    auto device = InitDevice(&device_create_info);
+
+    VkPipelineCache cache = VK_NULL_HANDLE;
+    ASSERT_EQ(vksc::CreatePipelineCache(device, &caches.out_pipeline_cache_create_info[0], nullptr, &cache), VK_SUCCESS);
+
+    VkMockObject<VkPipeline> mock_pipelines[3] = {};
+
+    // CreateGraphicsPipelines is called multiple times, once for each requested pipeline
+    uint32_t num_calls = 0;
+    vkmock::CreateGraphicsPipelines = [&](auto, auto pipelineCache, auto createInfoCount, auto pCreateInfos, auto,
+                                          auto pPipelines) {
+        if (num_calls < 3) {
+            pPipelines[0] = mock_pipelines[num_calls].handle();
+        }
+        num_calls++;
+
+        return VK_SUCCESS;
+    };
+
+    VkSpecializationInfo specialization_info{};
+
+    std::vector<VkPipelineShaderStageCreateInfo> stage_infos(2, vku::InitStruct<VkPipelineShaderStageCreateInfo>());
+    stage_infos[0].stage = VK_SHADER_STAGE_VERTEX_BIT;
+    stage_infos[0].pSpecializationInfo = &specialization_info;
+    stage_infos[1].stage = VK_SHADER_STAGE_FRAGMENT_BIT;
+    stage_infos[1].pSpecializationInfo = &specialization_info;
+
+    auto offline_info = vku::InitStruct<VkPipelineOfflineCreateInfo>();
+    utils::UUID(pipeline_uuid).CopyToArray(offline_info.pipelineIdentifier);
+    offline_info.matchControl = VK_PIPELINE_MATCH_CONTROL_APPLICATION_UUID_EXACT_MATCH;
+    offline_info.poolEntrySize = 65536;
+
+    std::vector<VkGraphicsPipelineCreateInfo> create_infos(3, vku::InitStruct<VkGraphicsPipelineCreateInfo>(&offline_info));
+    for (auto& create_info : create_infos) {
+        create_info.stageCount = 2;
+        create_info.pStages = stage_infos.data();
+    }
+
+    VkPipeline pipelines[3] = {};
+    ASSERT_EQ(vksc::CreateGraphicsPipelines(device, cache, 3, create_infos.data(), nullptr, pipelines), VK_ERROR_VALIDATION_FAILED);
+
+    EXPECT_EQ(pipelines[0], VK_NULL_HANDLE);
+    EXPECT_EQ(pipelines[1], VK_NULL_HANDLE);
+    EXPECT_EQ(pipelines[2], VK_NULL_HANDLE);
+
+    EXPECT_EQ(num_calls, 0);
+
+    vksc::DestroyPipelineCache(device, cache, nullptr);
+
+    DestroyDevice();
+}

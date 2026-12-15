@@ -18,6 +18,9 @@
             "build_dir": "Vulkan-Utility-Libraries/build",
             "install_dir": "Vulkan-Utility-Libraries/build/install",
             "commit": "vksc1.0.23",
+            "cmake_options": [
+                "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded$<$<CONFIG:Debug>:Debug>"
+            ],
             "deps": [
                 {
                     "var_name": "VULKAN_HEADERS_INSTALL_DIR",
@@ -133,7 +136,7 @@
             "sub_dir": "VulkanSC-pcutil",
             "build_dir": "VulkanSC-pcutil/build",
             "install_dir": "VulkanSC-pcutil/build/install",
-            "commit": "vksc1.0.23",
+            "commit": "hapakj/pipeline_validator_basic",
             "cmake_options": [
                 "-DPCJSON_ENABLE_INSTALL=ON",
                 "-DPCU_ENABLE_INSTALL=OFF",

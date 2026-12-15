@@ -82,6 +82,8 @@ target_link_libraries(icd PRIVATE
     valijson
     Vulkan::Headers
     Vulkan::UtilityHeaders
+    Vulkan::SafeStruct
+    VulkanSC::PCJson
     SPIRV-Tools-opt
     SPIRV-Tools-static
     SPIRV-Headers::SPIRV-Headers

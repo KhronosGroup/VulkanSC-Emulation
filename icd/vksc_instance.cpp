@@ -31,7 +31,8 @@ Instance::Instance(VkInstance instance, Global& global, const VkInstanceCreateIn
       logger_(vksc::ICD.Environment().LogSeverityEnv()),
       api_version_(create_info.pApplicationInfo != nullptr ? create_info.pApplicationInfo->apiVersion : VKSC_API_VERSION_1_0),
       physical_devices_(),
-      display_manager_() {
+      display_manager_(),
+      create_info_(&create_info) {
     status_ = SetupInstance(create_info);
 }
 

@@ -24,6 +24,8 @@
 #include "icd_pipeline_cache_data.h"
 #include "icd_object_tracker.h"
 
+#include <vulkan/pcjson/vksc_pipeline_json.h>
+
 #include <vector>
 #include <memory>
 #include <atomic>
@@ -43,6 +45,7 @@ class Device : public Dispatchable<Device, VkDevice>, public vk::Device {
     using NEXT = vk::Device;
 
     Device(VkDevice device, PhysicalDevice& physical_device, const VkDeviceCreateInfo& create_info);
+    ~Device();
 
     const icd::Logger& Log() const { return logger_; }
     icd::FaultHandler& GetFaultHandler() { return fault_handler_; }
@@ -53,6 +56,8 @@ class Device : public Dispatchable<Device, VkDevice>, public vk::Device {
 
     const Instance& GetInstance() const { return instance_; }
     const PhysicalDevice& GetPhysicalDevice() const { return physical_device_; }
+
+    const VpjValidator& GetPipelineValidator() const { return pipeline_validator_; }
 
     bool IsExtensionEnabled(ExtensionNumber ext_num) const {
         return enabled_extensions_.find(ext_num) != enabled_extensions_.end();
@@ -198,6 +203,8 @@ class Device : public Dispatchable<Device, VkDevice>, public vk::Device {
     icd::ObjectStateTracker<RenderPass, VkRenderPass> render_passes_{};
     icd::ObjectStateTracker<Image, VkImage> images_{};
     icd::ObjectStateTracker<ImageView, VkImageView> image_views_{};
+
+    VpjValidator pipeline_validator_{};
 };
 
 }  // namespace vksc

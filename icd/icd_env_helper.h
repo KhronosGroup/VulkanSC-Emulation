@@ -27,6 +27,9 @@ class EnvironmentHelper {
     uint32_t GetMaxLogicalDevices() const { return max_logical_devices_; }
     uint32_t GetEmulatedDisplayCount() const { return emulated_display_count_; }
     const char* GetEmulatedDisplayConfig() const { return emulated_display_config_; }
+    bool StrictPipelineJsonParsing() const { return strict_pipeline_json_parsing_; }
+    bool AllowPipelineJsonDataMismatch() const { return allow_pipeline_json_data_mismatch_; }
+
     const std::unordered_map<const char*, std::string> PrivateEnvs() const { return private_envs_; }
     const std::unordered_map<const char*, std::string> LayeredEnvs() const { return layered_envs_; }
     std::mutex& EnvironmentOverrideMutex() const;
@@ -37,6 +40,8 @@ class EnvironmentHelper {
     std::optional<uint32_t> ParseGlobalMaxInstances();
     uint32_t ParseMaxLogicalDevices();
     uint32_t ParseEmulatedDisplayCount();
+    bool ParseStrictPipelineJsonParsing();
+    bool ParseAllowPipelineJsonDataMismatch();
     const std::unordered_map<const char*, std::string> InitPrivateEnvs();
     const std::unordered_map<const char*, std::string> InitLayeredEnvs();
     const std::vector<const char*>& LoaderEnvVars() const;
@@ -47,6 +52,8 @@ class EnvironmentHelper {
     const uint32_t max_logical_devices_;
     const uint32_t emulated_display_count_;
     const char* emulated_display_config_;
+    const bool strict_pipeline_json_parsing_;
+    const bool allow_pipeline_json_data_mismatch_;
     const std::unordered_map<const char*, std::string> private_envs_;
     const std::unordered_map<const char*, std::string> layered_envs_;
 };

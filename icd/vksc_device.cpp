@@ -35,6 +35,12 @@ Device::Device(VkDevice device, PhysicalDevice& physical_device, const VkDeviceC
     status_ = SetupDevice(create_info);
 }
 
+Device::~Device() {
+    if (pipeline_validator_ != nullptr) {
+        vpjDestroyValidator(pipeline_validator_);
+    }
+}
+
 VkResult Device::SetupDevice(const VkDeviceCreateInfo& create_info) {
     VkResult result = VK_SUCCESS;
 
@@ -96,6 +102,11 @@ VkResult Device::SetupDevice(const VkDeviceCreateInfo& create_info) {
                 return VK_ERROR_EXTENSION_NOT_PRESENT;
             }
         }
+    }
+
+    pipeline_validator_ = vpjCreateValidator(&instance_.GetCreateInfo(), &create_info);
+    if (pipeline_validator_ == nullptr) {
+        return VK_ERROR_INITIALIZATION_FAILED;
     }
 
     return result;
@@ -290,6 +301,19 @@ VkResult Device::CreateGraphicsPipelines(VkPipelineCache pipelineCache, uint32_t
             continue;
         }
 
+        auto vk_create_info = pCreateInfos[i];
+
+        const char* messages = nullptr;
+        if (!vpjValidateGraphicsPipeline(pipeline_validator_, &pipeline->GetPipelineJsonData(), &vk_create_info, &messages)) {
+            if (ICD.Environment().AllowPipelineJsonDataMismatch()) {
+                Log().Warning("VKSC-EMU-PipelineCacheData-InvalidJson", "Pipeline JSON validation failed:\n%s\n", messages);
+            } else {
+                Log().Error("VKSC-EMU-PipelineCacheData-InvalidJson", "Pipeline JSON validation failed:\n%s\n", messages);
+                result = VK_ERROR_VALIDATION_FAILED;
+                continue;
+            }
+        }
+
         auto pipeline_pool_entry_it = used_pipeline_pool_entries_map_.find(offline_info->poolEntrySize);
         if (pipeline_pool_entry_it == used_pipeline_pool_entries_map_.end()) {
             ReportFault(VK_FAULT_LEVEL_CRITICAL, VK_FAULT_TYPE_INVALID_API_USAGE);
@@ -310,7 +334,6 @@ VkResult Device::CreateGraphicsPipelines(VkPipelineCache pipelineCache, uint32_t
             continue;
         }
 
-        auto vk_create_info = pCreateInfos[i];
         auto vk_stages = stack_frame.Alloc<VkPipelineShaderStageCreateInfo>(vk_create_info.stageCount);
         vk_create_info.pStages = vk_stages;
 
@@ -378,6 +401,19 @@ VkResult Device::CreateComputePipelines(VkPipelineCache pipelineCache, uint32_t 
             continue;
         }
 
+        auto vk_create_info = pCreateInfos[i];
+
+        const char* messages = nullptr;
+        if (!vpjValidateComputePipeline(pipeline_validator_, &pipeline->GetPipelineJsonData(), &vk_create_info, &messages)) {
+            if (ICD.Environment().AllowPipelineJsonDataMismatch()) {
+                Log().Warning("VKSC-EMU-PipelineCacheData-InvalidJson", "Pipeline JSON validation failed:\n%s\n", messages);
+            } else {
+                Log().Error("VKSC-EMU-PipelineCacheData-InvalidJson", "Pipeline JSON validation failed:\n%s\n", messages);
+                result = VK_ERROR_VALIDATION_FAILED;
+                continue;
+            }
+        }
+
         auto pipeline_pool_entry_it = used_pipeline_pool_entries_map_.find(offline_info->poolEntrySize);
         if (pipeline_pool_entry_it == used_pipeline_pool_entries_map_.end()) {
             ReportFault(VK_FAULT_LEVEL_CRITICAL, VK_FAULT_TYPE_INVALID_API_USAGE);
@@ -397,8 +433,6 @@ VkResult Device::CreateComputePipelines(VkPipelineCache pipelineCache, uint32_t 
             pipeline_pool_entry_it->second.fetch_sub(1);
             continue;
         }
-
-        auto vk_create_info = pCreateInfos[i];
 
         vk_create_info.stage.module = pipeline->GetStage(0).GetShaderModule();
         vk_create_info.stage.pName = pipeline->GetStage(0).GetEntryPoint().c_str();

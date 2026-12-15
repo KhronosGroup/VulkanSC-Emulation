@@ -11,6 +11,8 @@
 #include "icd_log.h"
 #include "uuid.h"
 
+#include <vulkan/pcjson/vksc_pipeline_json.h>
+
 #include <spirv-tools/libspirv.hpp>
 #include <string.h>
 #include <string>
@@ -165,8 +167,22 @@ class Pipeline {
     Pipeline(const PipelineCache& pipeline_cache, const utils::UUID& id, uint64_t memory_size);
     Pipeline(const Pipeline&) = delete;
     Pipeline& operator=(const Pipeline&) = delete;
-    Pipeline(Pipeline&&) = default;
+    Pipeline(Pipeline&& pipeline)
+        : device_(pipeline.device_),
+          id_(pipeline.id_),
+          memory_size_(pipeline.memory_size_),
+          stages_(std::move(pipeline.stages_)),
+          pipeline_json_data_(pipeline.pipeline_json_data_),
+          pipeline_json_parser_(pipeline.pipeline_json_parser_) {
+        pipeline.pipeline_json_data_ = {};
+        pipeline.pipeline_json_parser_ = nullptr;
+    }
     Pipeline& operator=(Pipeline&&) = delete;
+    ~Pipeline() {
+        if (pipeline_json_parser_ != nullptr) {
+            vpjDestroyParser(pipeline_json_parser_);
+        }
+    }
 
     vksc::Device& GetDevice() const { return device_; }
 
@@ -196,11 +212,18 @@ class Pipeline {
 
     const PipelineStage& GetStage(uint32_t stage_idx) const { return stages_[stage_idx]; }
 
+    const VpjData& GetPipelineJsonData() const { return pipeline_json_data_; }
+    VpjData& GetPipelineJsonData() { return pipeline_json_data_; }
+
+    VpjParser& GetPipelineJsonParser() { return pipeline_json_parser_; }
+
   protected:
     vksc::Device& device_;
     utils::UUID id_;
     uint64_t memory_size_;
     std::vector<PipelineStage> stages_;
+    VpjData pipeline_json_data_{};
+    VpjParser pipeline_json_parser_{};
 };
 
 class PipelineCache {
@@ -229,7 +252,7 @@ class PipelineCache {
 
   protected:
     bool ValidatePipelineCacheDataHeader(const icd::PipelineCacheData& data);
-    bool ValidatePipelineCacheDataEntry(const icd::PipelineCacheData& data, uint32_t pipeline_idx,
+    bool ValidatePipelineCacheDataEntry(const icd::PipelineCacheData& data, uint32_t pipeline_idx, Pipeline& pipeline,
                                         std::vector<std::string>* entry_points);
 
     bool valid_{true};
