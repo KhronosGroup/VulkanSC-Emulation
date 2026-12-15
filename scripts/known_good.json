@@ -123,9 +123,8 @@
             "sub_dir": "VulkanSC-pcutil",
             "build_dir": "VulkanSC-pcutil/build",
             "install_dir": "VulkanSC-pcutil/build/install",
-            "commit": "vksc1.0.23",
+            "commit": "4944d48725e18162514a5b70aa8152cbead428a3",
             "cmake_options": [
-                "-DUPDATE_DEPS=ON",
                 "-DPCJSON_ENABLE_INSTALL=ON",
                 "-DPCU_ENABLE_INSTALL=OFF",
                 "-DBUILD_TESTS=OFF",
