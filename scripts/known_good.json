@@ -77,7 +77,6 @@
         },
         {
             "name": "jsoncpp",
-            "api": "vulkansc",
             "url": "https://github.com/open-source-parsers/jsoncpp.git",
             "sub_dir": "jsoncpp",
             "build_dir": "jsoncpp/build",
@@ -104,6 +103,17 @@
             "commit": "v1.0.2"
         },
         {
+            "name": "hashlib",
+            "url": "https://github.com/Cra3z/hashlib.git",
+            "sub_dir": "hashlib",
+            "build_dir": "hashlib/build",
+            "install_dir": "hashlib/build/install",
+            "commit": "v1.0.1",
+            "cmake_options": [
+                "-DHASHLIB_TESTS=OFF"
+            ]
+        },
+        {
             "name": "cxxopts",
             "url": "https://github.com/jarro2783/cxxopts.git",
             "sub_dir": "cxxopts",
@@ -125,7 +135,6 @@
             "install_dir": "VulkanSC-pcutil/build/install",
             "commit": "vksc1.0.23",
             "cmake_options": [
-                "-DUPDATE_DEPS=ON",
                 "-DPCJSON_ENABLE_INSTALL=ON",
                 "-DPCU_ENABLE_INSTALL=OFF",
                 "-DBUILD_TESTS=OFF",
@@ -137,6 +146,18 @@
                 {
                     "var_name": "JSONCPP_INSTALL_DIR",
                     "repo_name": "jsoncpp"
+                },
+                {
+                    "var_name": "VALIJSON_INSTALL_DIR",
+                    "repo_name": "valijson"
+                },
+                {
+                    "var_name": "HASHLIB_INSTALL_DIR",
+                    "repo_name": "hashlib"
+                },
+                {
+                    "var_name": "CXXOPTS_INSTALL_DIR",
+                    "repo_name": "cxxopts"
                 },
                 {
                     "var_name": "VULKAN_HEADERS_INSTALL_DIR",
@@ -153,10 +174,6 @@
                 {
                     "var_name": "SPIRV_TOOLS_INSTALL_DIR",
                     "repo_name": "SPIRV-Tools"
-                },
-                {
-                    "var_name": "CXXOPTS_INSTALL_DIR",
-                    "repo_name": "cxxopts"
                 }
             ]
         }
@@ -165,12 +182,13 @@
         "Vulkan-Headers": "VULKAN_HEADERS_INSTALL_DIR",
         "Vulkan-Utility-Libraries": "VULKAN_UTILITY_LIBRARIES_INSTALL_DIR",
         "Vulkan-Loader": "VULKAN_LOADER_INSTALL_DIR",
+        "jsoncpp": "JSONCPP_INSTALL_DIR",
+        "valijson": "VALIJSON_INSTALL_DIR",
+        "hashlib": "HASHLIB_INSTALL_DIR",
+        "cxxopts": "CXXOPTS_INSTALL_DIR",
         "VulkanSC-pcutil": "VULKANSC_PCUTIL_INSTALL_DIR",
         "SPIRV-Headers": "SPIRV_HEADERS_INSTALL_DIR",
         "SPIRV-Tools": "SPIRV_TOOLS_INSTALL_DIR",
-        "googletest": "GOOGLETEST_INSTALL_DIR",
-        "jsoncpp": "JSONCPP_INSTALL_DIR",
-        "valijson": "VALIJSON_INSTALL_DIR",
-        "cxxopts": "CXXOPTS_INSTALL_DIR"
+        "googletest": "GOOGLETEST_INSTALL_DIR"
     }
 }
