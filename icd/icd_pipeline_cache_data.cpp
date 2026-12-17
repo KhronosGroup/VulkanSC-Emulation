@@ -21,7 +21,7 @@ PipelineStage::PipelineStage(const Pipeline& pipeline, uint32_t stage_idx, std::
 
 PipelineStage::~PipelineStage() {
     if (shader_module_ != VK_NULL_HANDLE) {
-        GetDevice().DestroyShaderModule(shader_module_, nullptr);
+       // GetDevice().DestroyShaderModule(shader_module_, nullptr);
     }
 }
 

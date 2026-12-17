@@ -136,7 +136,7 @@
             "sub_dir": "VulkanSC-pcutil",
             "build_dir": "VulkanSC-pcutil/build",
             "install_dir": "VulkanSC-pcutil/build/install",
-            "commit": "hapakj/pipeline_validator_basic",
+            "commit": "hapakj/pipeline_validator",
             "cmake_options": [
                 "-DPCJSON_ENABLE_INSTALL=ON",
                 "-DPCU_ENABLE_INSTALL=OFF",

@@ -857,6 +857,7 @@ TEST_F(PipelineCacheTest, CreateComputePipelines) {
 
     std::vector<VkComputePipelineCreateInfo> create_infos(3, vku::InitStruct<VkComputePipelineCreateInfo>(&offline_info));
     for (auto& create_info : create_infos) {
+        create_info.stage = vku::InitStructHelper();
         create_info.stage.stage = VK_SHADER_STAGE_COMPUTE_BIT;
         create_info.stage.pSpecializationInfo = &specialization_info;
     }
@@ -953,6 +954,7 @@ TEST_F(PipelineCacheTest, CreateComputePipelinesInvalidSpirv) {
     offline_info.poolEntrySize = 8192;
 
     auto create_info = vku::InitStruct<VkComputePipelineCreateInfo>(&offline_info);
+    create_info.stage = vku::InitStructHelper();
     create_info.stage.stage = VK_SHADER_STAGE_COMPUTE_BIT;
 
     VkPipeline pipeline = VK_NULL_HANDLE;
@@ -977,6 +979,7 @@ TEST_F(PipelineCacheTest, CreateComputePipelinesInvalidSpirv) {
         offline_infos[i].matchControl = VK_PIPELINE_MATCH_CONTROL_APPLICATION_UUID_EXACT_MATCH;
         offline_infos[i].poolEntrySize = 8192;
         create_infos[i].pNext = &offline_infos[i];
+        create_infos[i].stage = vku::InitStructHelper();
         create_infos[i].stage.stage = VK_SHADER_STAGE_COMPUTE_BIT;
     }
     std::vector<VkPipeline> pipelines(pipeline_count, VK_NULL_HANDLE);
@@ -1316,6 +1319,7 @@ TEST_F(PipelineCacheTest, ValidateComputePipelines) {
 
     std::vector<VkComputePipelineCreateInfo> create_infos(3, vku::InitStruct<VkComputePipelineCreateInfo>(&offline_info));
     for (auto& create_info : create_infos) {
+        create_info.stage = vku::InitStructHelper();
         create_info.stage.stage = VK_SHADER_STAGE_COMPUTE_BIT;
         create_info.stage.pSpecializationInfo = &specialization_info;
     }
@@ -1397,6 +1401,7 @@ TEST_F(PipelineCacheTest, ValidateComputePipelinesMissingFeature) {
 
     std::vector<VkComputePipelineCreateInfo> create_infos(3, vku::InitStruct<VkComputePipelineCreateInfo>(&offline_info));
     for (auto& create_info : create_infos) {
+        create_info.stage = vku::InitStructHelper();
         create_info.stage.stage = VK_SHADER_STAGE_COMPUTE_BIT;
         create_info.stage.pSpecializationInfo = &specialization_info;
     }
@@ -1480,6 +1485,7 @@ TEST_F(PipelineCacheTest, ValidateComputePipelinesMissingExtension) {
 
     std::vector<VkComputePipelineCreateInfo> create_infos(3, vku::InitStruct<VkComputePipelineCreateInfo>(&offline_info));
     for (auto& create_info : create_infos) {
+        create_info.stage = vku::InitStructHelper();
         create_info.stage.stage = VK_SHADER_STAGE_COMPUTE_BIT;
         create_info.stage.pSpecializationInfo = &specialization_info;
     }

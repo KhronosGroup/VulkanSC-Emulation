@@ -305,6 +305,8 @@ VkResult Device::CreateGraphicsPipelines(VkPipelineCache pipelineCache, uint32_t
 
         const char* messages = nullptr;
         if (!vpjValidateGraphicsPipeline(pipeline_validator_, &pipeline->GetPipelineJsonData(), &vk_create_info, &messages)) {
+            printf("messages:\n%s\n", messages);
+
             if (ICD.Environment().AllowPipelineJsonDataMismatch()) {
                 Log().Warning("VKSC-EMU-PipelineCacheData-InvalidJson", "Pipeline JSON validation failed:\n%s\n", messages);
             } else {
@@ -405,6 +407,8 @@ VkResult Device::CreateComputePipelines(VkPipelineCache pipelineCache, uint32_t 
 
         const char* messages = nullptr;
         if (!vpjValidateComputePipeline(pipeline_validator_, &pipeline->GetPipelineJsonData(), &vk_create_info, &messages)) {
+            printf("messages:\n%s\n", messages);
+            
             if (ICD.Environment().AllowPipelineJsonDataMismatch()) {
                 Log().Warning("VKSC-EMU-PipelineCacheData-InvalidJson", "Pipeline JSON validation failed:\n%s\n", messages);
             } else {
